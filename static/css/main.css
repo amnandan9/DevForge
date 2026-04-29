@@ -1,0 +1,123 @@
+:root {
+  --ink:       #0D0D0F;
+  --ink2:      #1A1A2E;
+  --surface:   #F7F7FA;
+  --surface2:  #EDEDF4;
+  --border:    #E2E2EE;
+  --muted:     #7B7B99;
+  --accent:    #5B4FE8;
+  --accent2:   #00D4AA;
+  --accent3:   #FF6B4A;
+  --accent4:   #F59E0B;
+  --white:     #FFFFFF;
+  --code-bg:   #1A1A2E;
+  --code-text: #A8FFD8;
+  --radius:    8px;
+  --radius-lg: 16px;
+}
+*,*::before,*::after {box-sizing:border-box; margin:0; padding:0;}
+html {scroll-behavior:smooth;}
+body {
+    font-family:'DM Sans',sans-serif; 
+    background:var(--surface); 
+    color:var(--ink); 
+    line-height:1.6;
+}
+
+/* Layout */
+.m-layout {
+    display:grid; 
+    grid-template-columns:240px 1fr; 
+    min-height:100vh;
+}
+.m-sidebar {
+    background:var(--ink2); 
+    padding:16px; 
+    border-right:1px solid rgba(255,255,255,.06);
+    display: flex;
+    flex-direction: column;
+}
+.m-main {
+    display: flex;
+    flex-direction: column;
+}
+.m-sidebar-item {
+    display:flex; 
+    align-items:center; 
+    gap:8px; 
+    padding:8px 10px; 
+    border-radius:6px; 
+    font-size:13px; 
+    color:#A0A0C0; 
+    margin-bottom:2px;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+.m-sidebar-item:hover {
+    background:rgba(91,79,232,.1);
+}
+.m-sidebar-item.active {
+    background:rgba(91,79,232,.2); 
+    color:#fff;
+}
+.m-sidebar-icon {
+    font-size:14px; 
+    width:18px; 
+    text-align:center;
+}
+.m-nav {
+    background:var(--ink2); 
+    padding:10px 16px; 
+    display:flex; 
+    gap:6px; 
+    border-bottom:1px solid rgba(255,255,255,.06);
+}
+.m-content {
+    padding:20px;
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+/* Buttons */
+.m-btn {
+    border:none; 
+    padding:10px 22px; 
+    border-radius:8px; 
+    font-family:'DM Sans',sans-serif; 
+    font-size:14px; 
+    font-weight:600; 
+    cursor:pointer;
+    transition: transform 0.1s;
+}
+.m-btn:active {
+    transform: scale(0.97);
+}
+.m-btn-solid {
+    background:var(--accent); 
+    color:#fff;
+}
+.m-btn-green {
+    background:var(--accent2); 
+    color:var(--ink2); 
+    font-weight:700;
+}
+.m-btn-ghost {
+    background:transparent; 
+    color:var(--accent); 
+    border:1.5px solid var(--accent);
+}
+
+/* Forms */
+input, textarea, select {
+    font-family: 'DM Sans', sans-serif;
+}
+
+a {
+    text-decoration: none;
+}
+
+@media(max-width:768px) {
+    .m-layout { grid-template-columns:1fr; }
+    .m-sidebar { display:none; }
+}

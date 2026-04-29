@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DevForge{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Highlight.js -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    
+    <!-- Custom CSS -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+    <div class="m-layout">
+        <!-- Sidebar -->
+        <aside class="m-sidebar">
+            <div style="font-family:'Space Mono',monospace;font-size:14px;font-weight:700;color:var(--accent2);margin-bottom:20px;padding:4px 10px">DevForge</div>
+            <a href="/" class="m-sidebar-item"><span class="m-sidebar-icon">📅</span> DevLog</a>
+            <a href="/vault/" class="m-sidebar-item"><span class="m-sidebar-icon">📦</span> CodeVault</a>
+            <a href="/review/" class="m-sidebar-item"><span class="m-sidebar-icon">🔍</span> PeerReview</a>
+            <a href="/board/" class="m-sidebar-item"><span class="m-sidebar-icon">🚀</span> BuildBoard</a>
+            <div style="height:1px;background:rgba(255,255,255,.07);margin:12px 0"></div>
+            
+            {% if user.is_authenticated %}
+                <a href="{% url 'profile' user.username %}" class="m-sidebar-item"><span class="m-sidebar-icon">👤</span> Profile</a>
+                <a href="{% url 'logout' %}" class="m-sidebar-item"><span class="m-sidebar-icon">🚪</span> Logout</a>
+                <div style="height:1px;background:rgba(255,255,255,.07);margin:12px 0"></div>
+                <div style="padding:8px 10px">
+                    <div style="font-family:'Space Mono',monospace;font-size:10px;color:#5B5B7A;text-transform:uppercase;margin-bottom:6px">Reputation</div>
+                    <div style="font-family:'Space Mono',monospace;font-size:20px;font-weight:700;color:var(--accent2)">{{ user.reputation }}</div>
+                    <div style="font-size:11px;color:#7070A0;margin-top:2px">🔥 {{ user.current_streak }} day streak</div>
+                </div>
+            {% else %}
+                <a href="{% url 'login' %}" class="m-sidebar-item"><span class="m-sidebar-icon">🔑</span> Login</a>
+                <a href="{% url 'signup' %}" class="m-sidebar-item"><span class="m-sidebar-icon">✨</span> Sign Up</a>
+            {% endif %}
+        </aside>
+
+        <!-- Main Content -->
+        <main class="m-main">
+            <!-- Top Nav -->
+            <nav class="m-nav">
+                {% block nav_tabs %}
+                {% endblock %}
+            </nav>
+            
+            <div class="m-content">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}" style="padding:10px; margin-bottom:10px; border-radius: var(--radius); background: var(--surface2);">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                {% block content %}
+                {% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
