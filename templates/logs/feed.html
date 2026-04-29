@@ -51,12 +51,8 @@
                 <p style="font-size: 15px; color: var(--text-main); margin: 16px 0; line-height: 1.6; white-space: pre-wrap;">{{ log.content }}</p>
                 
                 <div style="display: flex; gap: 20px; align-items: center; padding-top: 16px; border-top: 1px solid var(--border-muted);">
-                    <button class="reaction-btn" data-log-id="{{ log.pk }}" data-type="heart" style="background:transparent; border:none; cursor:pointer; font-size:14px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
-                        <span>❤️</span> <span class="count">{{ log.reactions.all|dictsort:"reaction_type"|dictsort:"reaction_type"|length }}</span>
-                    </button>
-                    <!-- Simplifying for now: using one reaction type to keep it clean, but logic supports multiple -->
-                    <button class="reaction-btn" data-log-id="{{ log.pk }}" data-type="unicorn" style="background:transparent; border:none; cursor:pointer; font-size:14px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
-                        <span>🦄</span> <span class="count">0</span>
+                    <button class="reaction-btn {% if user in log.reactions.all.user %}active{% endif %}" data-log-id="{{ log.pk }}" data-type="heart" style="background:transparent; border:none; cursor:pointer; font-size:14px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+                        <span>❤️</span> <span class="count">{{ log.reactions.count }}</span>
                     </button>
                 </div>
             </div>
@@ -81,7 +77,7 @@ document.querySelectorAll('.reaction-btn').forEach(btn => {
         const rType = this.getAttribute('data-type');
         const countElem = this.querySelector('.count');
         
-        fetch(`/feed/api/reaction/${logId}/`, {
+        fetch(`/api/reaction/${logId}/`, {
             method: 'POST',
             headers: {
                 'X-CSRFToken': '{{ csrf_token }}',
