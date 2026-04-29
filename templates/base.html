@@ -89,12 +89,12 @@
         <div id="drawer-overlay" onclick="toggleDrawer()" style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.5); z-index:1999; display:none; backdrop-filter:blur(4px);"></div>
 
         <!-- Top Header Navigation -->
-        <header class="m-header">
-            <div class="m-header-left">
-                <button onclick="toggleDrawer()" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:24px; padding:0; display:flex; align-items:center; justify-content:center; margin-right:16px;">
+        <header class="m-header" style="padding: 0 24px; height: 64px; border-bottom: 1px solid var(--border); background: var(--bg-surface); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1000;">
+            <div style="display:flex; align-items:center; gap:24px;">
+                <button onclick="toggleDrawer()" style="background:none; border:none; color: var(--text-bright); font-size: 22px; cursor: pointer; padding: 8px; display: flex; align-items: center; justify-content: center; border-radius: 8px;" onmouseover="this.style.background='var(--bg-surface-hover)'" onmouseout="this.style.background='none'">
                     ☰
                 </button>
-                <a href="/" class="m-sidebar-logo" style="margin-bottom: 0; padding: 0;">
+                <a href="/" class="m-header-logo" style="margin-bottom: 0;">
                     <span style="color: var(--accent);">Dev</span>Forge
                 </a>
                 
