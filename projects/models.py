@@ -47,3 +47,12 @@ class CollabRequest(models.Model):
     status = models.CharField(max_length=20, choices=STATUS, default='pending')
     bounty_offered = models.IntegerField(default=0) # Specific bounty for this contributor
     sent_at = models.DateTimeField(auto_now_add=True)
+
+class ProjectReaction(models.Model):
+    REACTION_TYPES = [('heart', '❤️'), ('unicorn', '🦄'), ('clap', '🙌'), ('idea', '💡')]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='reactions')
+    reaction_type = models.CharField(max_length=20, choices=REACTION_TYPES)
+    
+    class Meta:
+        unique_together = ('user', 'project', 'reaction_type')
