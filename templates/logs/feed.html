@@ -17,7 +17,7 @@
 
 <div style="display: flex; flex-direction: column; gap: 16px;">
     {% for log in logs %}
-    <div class="df-card df-card-hover" style="padding: 24px;">
+    <div class="df-card df-card-hover" style="padding: 24px; {% if log.mood == 'activity' %}border-left: 4px solid var(--accent);{% endif %}">
         <div style="display: flex; gap: 16px;">
             <div class="df-avatar" style="width: 40px; height: 40px; font-size: 14px; font-weight: 700; color: white; background: linear-gradient(135deg, var(--accent), var(--success)); flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
                 {% if log.user.avatar %}
@@ -36,7 +36,11 @@
                             <span style="font-size: 12px; color: var(--text-muted);">{{ log.created_at|date:"M d" }}</span>
                         </div>
                         <div style="margin-top: 8px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                            {% if log.mood == 'activity' %}
+                            <span class="df-badge" style="background: var(--accent-muted); color: var(--accent); border: 1px solid var(--accent); font-size: 10px; padding: 2px 8px;">ACTIVITY</span>
+                            {% else %}
                             <span class="df-badge-mood">{{ log.mood|title }}</span>
+                            {% endif %}
                             <span style="font-size: 13px; color: var(--text-muted);">🕒 {{ log.hours }}h logged</span>
                         </div>
                     </div>
@@ -48,7 +52,13 @@
                     </div>
                 </div>
                 
+                {% if log.target_url %}
+                <a href="{{ log.target_url }}" style="text-decoration: none; display: block; group;">
+                    <p style="font-size: 15px; color: var(--text-main); margin: 16px 0; line-height: 1.6; white-space: pre-wrap; transition: color 0.2s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text-main)'">{{ log.content }} <span style="font-size: 12px; color: var(--accent); opacity: 0; transition: opacity 0.2s; margin-left: 4px;">View &rarr;</span></p>
+                </a>
+                {% else %}
                 <p style="font-size: 15px; color: var(--text-main); margin: 16px 0; line-height: 1.6; white-space: pre-wrap;">{{ log.content }}</p>
+                {% endif %}
                 
                 <div style="display: flex; gap: 20px; align-items: center; padding-top: 16px; border-top: 1px solid var(--border-muted);">
                     <button class="reaction-btn {% if user in log.reacted_users %}active{% endif %}" data-log-id="{{ log.pk }}" data-type="heart" style="background:transparent; border:none; cursor:pointer; font-size:14px; color:{% if user in log.reacted_users %}var(--accent){% else %}var(--text-muted){% endif %}; display:flex; align-items:center; gap:6px;">

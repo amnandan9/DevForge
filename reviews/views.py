@@ -87,6 +87,16 @@ def approve_review_view(request, pk):
         verb=f"approved your review for '{submission.title}' and awarded {submission.bounty_points} Rep",
         target_url=f"/review/{submission.pk}/"
     )
+
+    from logs.models import DevLog
+    DevLog.objects.create(
+        user=reviewer,
+        content=f"🏆 Review Approved: My feedback on '{submission.title}' was accepted! +{submission.bounty_points} Rep",
+        mood='activity',
+        hours=0,
+        tags='review,achievement',
+        target_url=f"/review/{submission.pk}/"
+    )
     
     return redirect('submission_detail', pk=submission.pk)
 

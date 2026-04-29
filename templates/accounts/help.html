@@ -19,7 +19,7 @@
                     <p style="font-size: 18px; font-weight: 500; color: var(--text-bright); font-style: italic; margin-bottom: 20px;">"{{ review.content }}"</p>
                     <div style="display: flex; align-items: center; gap: 12px;">
                         <div class="df-avatar" style="width: 28px; height: 28px; font-size: 11px;">
-                            {{ review.user.username|first|upper }}
+                            {% if review.user.avatar %}<img src="{{ review.user.avatar.url }}" style="width:100%; height:100%; border-radius:inherit; object-fit:cover;">{% else %}{{ review.user.username|first|upper }}{% endif %}
                         </div>
                         <span style="font-size: 14px; font-weight: 700; color: var(--accent);">@{{ review.user.username }}</span>
                     </div>

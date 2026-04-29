@@ -53,7 +53,13 @@
                             <a href="{% url 'profile' log.user.username %}" style="font-size: 14px; font-weight: 700; color: var(--text-bright); text-decoration: none;">{{ log.user.username }}</a>
                             <span style="font-size: 12px; color: var(--text-muted);">{{ log.created_at|timesince }} ago</span>
                         </div>
+                        {% if log.target_url %}
+                        <a href="{{ log.target_url }}" style="text-decoration: none;">
+                            <p style="font-size: 14px; color: var(--text-main); margin: 8px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.2s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text-main)'">{{ log.content }}</p>
+                        </a>
+                        {% else %}
                         <p style="font-size: 14px; color: var(--text-main); margin: 8px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">{{ log.content }}</p>
+                        {% endif %}
                     </div>
                 </div>
             </div>
