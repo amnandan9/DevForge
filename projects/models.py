@@ -1,3 +1,45 @@
 from django.db import models
+from django.conf import settings
+from django.utils import timezone
 
-# Create your models here.
+class Project(models.Model):
+    STAGE_CHOICES = [
+        ('idea', 'Just an idea'),
+        ('prototype', 'Prototype'),
+        ('completed', 'Completed')
+    ]
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='projects')
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    stage = models.CharField(max_length=20, choices=STAGE_CHOICES, default='prototype')
+    demo_link = models.URLField(blank=True)
+    repo_link = models.URLField(blank=True)
+    tags = models.CharField(max_length=200, help_text="Comma separated tags")
+    looking_for_collab = models.BooleanField(default=False)
+    vote_count = models.IntegerField(default=0)
+    view_count = models.IntegerField(default=0)
+    trending_score = models.FloatField(default=0.0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    def compute_trending(self):
+        age_hours = (timezone.now() - self.created_at).total_seconds() / 3600
+        self.trending_score = (self.vote_count * 3 + self.view_count) / ((age_hours + 2) ** 1.5)
+        self.save(update_fields=['trending_score'])
+        
+    def __str__(self):
+        return self.title
+
+class ProjectVote(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='votes')
+    
+    class Meta:
+        unique_together = ('user', 'project')
+
+class CollabRequest(models.Model):
+    STATUS = [('pending','Pending'),('accepted','Accepted'),('declined','Declined')]
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='sent_requests')
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='collab_requests')
+    message = models.TextField()
+    status = models.CharField(max_length=20, choices=STATUS, default='pending')
+    sent_at = models.DateTimeField(auto_now_add=True)

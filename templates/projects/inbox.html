@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Collab Inbox - DevForge{% endblock %}
+
+{% block nav_tabs %}
+<a href="{% url 'buildboard' %}" class="m-sidebar-item">Trending Projects</a>
+<a href="{% url 'collab_board' %}" class="m-sidebar-item">Collab Board</a>
+<a href="{% url 'collab_inbox' %}" class="m-sidebar-item active">Inbox</a>
+{% endblock %}
+
+{% block content %}
+<h2 style="font-family:'Space Mono',monospace; margin-bottom: 20px;">Collaboration Requests</h2>
+
+<div style="display:flex; flex-direction:column; gap:16px;">
+    {% for req in requests %}
+    <div style="background:#fff; border:1px solid var(--border); border-radius:var(--radius-lg); padding:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+            <div>
+                <strong style="font-size:16px;">{{ req.sender.username }}</strong> requested to join 
+                <a href="{% url 'project_detail' req.project.pk %}" style="color:var(--accent); font-weight:bold;">{{ req.project.title }}</a>
+            </div>
+            <span style="background:var(--surface2); padding:4px 8px; border-radius:4px; font-size:11px; font-weight:bold; text-transform:uppercase; color:var(--muted);">{{ req.status }}</span>
+        </div>
+        <div style="background:var(--surface); padding:16px; border-radius:8px; font-size:14px; margin-bottom:16px;">
+            "{{ req.message }}"
+        </div>
+        {% if req.status == 'pending' %}
+        <div style="display:flex; gap:10px;">
+            <button class="m-btn m-btn-solid" style="background:var(--accent2); color:var(--ink2);">Accept</button>
+            <button class="m-btn m-btn-ghost">Decline</button>
+        </div>
+        {% endif %}
+    </div>
+    {% empty %}
+    <p>No collaboration requests yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

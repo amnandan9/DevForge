@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}{{ project.title }} - DevForge{% endblock %}
+
+{% block content %}
+<div style="background:#fff; border-radius:var(--radius-lg); border:1px solid var(--border); overflow:hidden; margin-bottom:20px;">
+    <!-- Cover -->
+    <div style="height:200px; background:linear-gradient(135deg, var(--accent2), var(--accent));"></div>
+    <div style="padding:30px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div>
+                <h1 style="font-size:28px; font-weight:bold; margin-bottom:8px;">{{ project.title }}</h1>
+                <div style="font-size:14px; color:var(--muted); margin-bottom:20px;">
+                    Built by <a href="{% url 'profile' project.owner.username %}" style="color:var(--accent);">{{ project.owner.username }}</a>
+                    · {{ project.get_stage_display }}
+                    {% if project.looking_for_collab %}
+                    <span style="margin-left:8px; background:#E6F1FB; color:#185FA5; padding:2px 8px; border-radius:12px; font-size:11px; font-weight:bold;">🤝 Open for Collab</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div style="text-align:center; border:1px solid var(--border); padding:10px 20px; border-radius:12px;">
+                <button style="background:transparent; border:none; font-size:24px; cursor:pointer;">▲</button>
+                <div style="font-weight:bold; font-size:20px;">{{ project.vote_count }}</div>
+            </div>
+        </div>
+        
+        <p style="font-size:16px; line-height:1.6; margin-bottom:20px; white-space:pre-wrap;">{{ project.description }}</p>
+        
+        <div style="display:flex; gap:10px; margin-bottom:30px;">
+            {% if project.demo_link %}
+            <a href="{{ project.demo_link }}" target="_blank" class="m-btn m-btn-solid">Live Demo ↗</a>
+            {% endif %}
+            {% if project.repo_link %}
+            <a href="{{ project.repo_link }}" target="_blank" class="m-btn m-btn-ghost">GitHub Repo ↗</a>
+            {% endif %}
+        </div>
+        
+        <div style="display:flex; gap:8px;">
+            {% for tag in project.tags.split|join:"," %}
+            {% if tag %}
+            <span style="background:var(--surface2); color:var(--muted); padding:4px 10px; border-radius:6px; font-size:12px;">{{ tag }}</span>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% if project.looking_for_collab and user.is_authenticated and user != project.owner %}
+<div style="background:#fff; border-radius:var(--radius-lg); border:1px solid var(--border); padding:30px;">
+    <h3 style="margin-bottom:16px;">Request to Collaborate</h3>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="collab_submit" value="1">
+        {{ form|crispy }}
+        <button type="submit" class="m-btn m-btn-solid" style="margin-top:16px;">Send Request</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}
