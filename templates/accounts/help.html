@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Help & FAQ - DevForge{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto; padding-bottom: 80px;">
+    <!-- Hero Section -->
+    <div style="text-align: center; margin-bottom: 64px;">
+        <h1 style="font-size: 40px; font-weight: 800; color: var(--text-bright); margin-bottom: 16px;">How can we help?</h1>
+        <p style="font-size: 18px; color: var(--text-muted);">Explore our FAQ or see what other developers are saying about DevForge.</p>
+    </div>
+
+    <!-- Site Reviews Slider -->
+    <div style="margin-bottom: 80px;">
+        <h2 style="font-size: 20px; font-weight: 800; color: var(--text-bright); margin-bottom: 24px; text-align: center;">Community Voice</h2>
+        <div class="review-slider-container" style="position: relative; overflow: hidden; height: 180px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg);">
+            <div class="review-track" style="display: flex; height: 100%; transition: transform 0.5s ease-in-out;">
+                {% for review in top_reviews %}
+                <div class="review-slide" style="min-width: 100%; padding: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                    <p style="font-size: 18px; font-weight: 500; color: var(--text-bright); font-style: italic; margin-bottom: 20px;">"{{ review.content }}"</p>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div class="df-avatar" style="width: 28px; height: 28px; font-size: 11px;">
+                            {{ review.user.username|first|upper }}
+                        </div>
+                        <span style="font-size: 14px; font-weight: 700; color: var(--accent);">@{{ review.user.username }}</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="width: 100%; display: flex; align-items: center; justify-content: center; color: var(--text-muted);">No reviews yet. Be the first!</div>
+                {% endfor %}
+            </div>
+            
+            <!-- Slider Controls -->
+            <button onclick="prevSlide()" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); background: var(--bg-deep); border: 1px solid var(--border); color: white; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; z-index: 10;">←</button>
+            <button onclick="nextSlide()" style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); background: var(--bg-deep); border: 1px solid var(--border); color: white; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; z-index: 10;">→</button>
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div style="display: grid; grid-template-columns: 1fr; gap: 16px;">
+        <h2 style="font-size: 24px; font-weight: 800; color: var(--text-bright); margin-bottom: 16px;">Frequently Asked Questions</h2>
+        {% for faq in faqs %}
+        <div class="df-card" style="padding: 0; overflow: hidden;">
+            <button onclick="toggleFaq(this)" style="width: 100%; padding: 24px; text-align: left; background: none; border: none; display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
+                <span style="font-size: 16px; font-weight: 700; color: var(--text-bright);">{{ faq.question }}</span>
+                <span class="faq-icon" style="transition: transform 0.3s;">+</span>
+            </button>
+            <div class="faq-answer" style="max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; background: var(--bg-deep);">
+                <div style="padding: 24px; color: var(--text-main); line-height: 1.6; border-top: 1px solid var(--border);">
+                    {{ faq.answer|linebreaks }}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <p style="color: var(--text-muted);">No FAQ items found. Please contact an admin.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .review-track {
+        display: flex;
+    }
+    .review-slide {
+        min-width: 100%;
+        box-sizing: border-box;
+    }
+</style>
+
+<script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.review-slide');
+    const track = document.querySelector('.review-track');
+    
+    function updateSlider() {
+        if (!track) return;
+        track.style.transform = `translateX(-${currentSlide * 100}%)`;
+    }
+    
+    function nextSlide() {
+        if (slides.length <= 1) return;
+        currentSlide = (currentSlide + 1) % slides.length;
+        updateSlider();
+    }
+    
+    function prevSlide() {
+        if (slides.length <= 1) return;
+        currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+        updateSlider();
+    }
+    
+    // Auto slide
+    setInterval(nextSlide, 5000);
+
+    function toggleFaq(btn) {
+        const answer = btn.nextElementSibling;
+        const icon = btn.querySelector('.faq-icon');
+        if (answer.style.maxHeight && answer.style.maxHeight !== '0px') {
+            answer.style.maxHeight = '0px';
+            icon.style.transform = 'rotate(0deg)';
+        } else {
+            document.querySelectorAll('.faq-answer').forEach(a => a.style.maxHeight = '0px');
+            document.querySelectorAll('.faq-icon').forEach(i => i.style.transform = 'rotate(0deg)');
+            answer.style.maxHeight = answer.scrollHeight + 'px';
+            icon.style.transform = 'rotate(45deg)';
+        }
+    }
+</script>
+{% endblock %}
