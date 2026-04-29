@@ -65,3 +65,22 @@ def settings_view(request):
         return redirect('settings')
     return render(request, 'accounts/settings.html')
 
+def help_view(request):
+    from .models import FAQ, SiteReview
+    faqs = FAQ.objects.all()
+    top_reviews = SiteReview.objects.all()[:5]
+    return render(request, 'accounts/help.html', {
+        'faqs': faqs,
+        'top_reviews': top_reviews
+    })
+
+@login_required
+def submit_site_review_view(request):
+    from .models import SiteReview
+    if request.method == 'POST':
+        content = request.POST.get('content')
+        if content:
+            SiteReview.objects.create(user=request.user, content=content)
+            messages.success(request, "Thank you for your review!")
+    return redirect('profile', username=request.user.username)
+
