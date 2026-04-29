@@ -1,0 +1,765 @@
+const {
+  Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+  HeadingLevel, AlignmentType, BorderStyle, WidthType, ShadingType,
+  LevelFormat, PageNumber, Footer, VerticalAlign
+} = require('docx');
+const fs = require('fs');
+
+// ── PALETTE ────────────────────────────────────────────────────────────────
+const C = {
+  indigo:   "4F46E5",
+  indigoD:  "3730A3",
+  indigoL:  "EEF2FF",
+  indigoM:  "C7D2FE",
+  green:    "059669",
+  greenL:   "D1FAE5",
+  amber:    "B45309",
+  amberL:   "FEF3C7",
+  red:      "DC2626",
+  redL:     "FEE2E2",
+  dark:     "111827",
+  gray8:    "1F2937",
+  gray6:    "4B5563",
+  gray4:    "9CA3AF",
+  gray2:    "E5E7EB",
+  gray1:    "F9FAFB",
+  white:    "FFFFFF",
+};
+
+const BDR  = { style: BorderStyle.SINGLE, size: 1, color: C.gray2 };
+const BDRS = { top: BDR, bottom: BDR, left: BDR, right: BDR };
+const NBDR = { style: BorderStyle.NONE,   size: 0, color: C.white };
+const NBDRS= { top: NBDR, bottom: NBDR, left: NBDR, right: NBDR };
+
+// ── HELPERS ────────────────────────────────────────────────────────────────
+const sp = (n=1) => Array.from({length:n}, ()=> new Paragraph({
+  spacing:{before:0,after:0}, children:[new TextRun({text:"",font:"Arial",size:20})]
+}));
+
+const h1 = (text) => new Paragraph({
+  heading: HeadingLevel.HEADING_1,
+  spacing: {before:480, after:160},
+  border: { bottom:{style:BorderStyle.SINGLE, size:6, color:C.indigo, space:6} },
+  children:[new TextRun({text, font:"Arial", size:36, bold:true, color:C.dark})]
+});
+
+const h2 = (text) => new Paragraph({
+  heading: HeadingLevel.HEADING_2,
+  spacing: {before:320, after:120},
+  children:[new TextRun({text, font:"Arial", size:28, bold:true, color:C.indigo})]
+});
+
+const h3 = (text) => new Paragraph({
+  heading: HeadingLevel.HEADING_3,
+  spacing: {before:200, after:80},
+  children:[new TextRun({text, font:"Arial", size:22, bold:true, color:C.gray8})]
+});
+
+const body = (text, extra={}) => new Paragraph({
+  spacing:{before:60, after:60},
+  children:[new TextRun({text, font:"Arial", size:21, color:C.gray6, ...extra})]
+});
+
+const bul = (text, bold_part='') => new Paragraph({
+  numbering:{reference:"bullets", level:0},
+  spacing:{before:40, after:40},
+  children:[
+    bold_part ? new TextRun({text:bold_part, font:"Arial",size:21,bold:true,color:C.gray8}) : null,
+    new TextRun({text, font:"Arial",size:21, color:C.gray6})
+  ].filter(Boolean)
+});
+
+const subbul = (text) => new Paragraph({
+  numbering:{reference:"subbullets", level:0},
+  spacing:{before:30, after:30},
+  children:[new TextRun({text, font:"Arial",size:20,color:C.gray4})]
+});
+
+const lbl = (text, color=C.indigo) => new Paragraph({
+  spacing:{before:160, after:60},
+  children:[new TextRun({text:text.toUpperCase(), font:"Arial",size:17,bold:true,color})]
+});
+
+const code = (text) => new Paragraph({
+  spacing:{before:60,after:60},
+  shading:{fill:"F3F4F6", type:ShadingType.CLEAR},
+  border:{left:{style:BorderStyle.SINGLE,size:12,color:C.indigo,space:8}},
+  indent:{left:360},
+  children:[new TextRun({text, font:"Courier New", size:18, color:C.gray8})]
+});
+
+// ── TABLE BUILDERS ─────────────────────────────────────────────────────────
+
+const hdrCell = (text, w) => new TableCell({
+  borders:BDRS,
+  width:{size:w, type:WidthType.DXA},
+  shading:{fill:C.indigo, type:ShadingType.CLEAR},
+  margins:{top:100,bottom:100,left:140,right:140},
+  children:[new Paragraph({children:[new TextRun({text,font:"Arial",size:20,bold:true,color:C.white})]})]
+});
+
+const dataCell = (text, w, ri, bold=false, color=null) => new TableCell({
+  borders:BDRS,
+  width:{size:w, type:WidthType.DXA},
+  shading:{fill: ri%2===0 ? C.white : C.gray1, type:ShadingType.CLEAR},
+  margins:{top:80,bottom:80,left:140,right:140},
+  children:[new Paragraph({children:[new TextRun({
+    text, font:"Arial", size:20,
+    color: color || (bold ? C.indigo : C.gray6),
+    bold
+  })]})]
+});
+
+// Two-col table
+const table2 = (headers, widths, rows) => {
+  const hRow = new TableRow({children: headers.map((h,i)=>hdrCell(h,widths[i]))});
+  const dRows = rows.map((r,ri)=>new TableRow({children: r.map((c,ci)=>dataCell(c,widths[ci],ri,ci===0))}));
+  return new Table({width:{size:9360,type:WidthType.DXA}, columnWidths:widths, rows:[hRow,...dRows]});
+};
+
+// Source inspiration table (site → feature → DevForge equivalent)
+const inspTable = (rows) => {
+  const widths = [1800, 2800, 4760];
+  const hRow = new TableRow({children:["Source Site","UI Feature Borrowed","DevForge Implementation"].map((h,i)=>hdrCell(h,widths[i]))});
+  const dRows = rows.map((r,ri)=>new TableRow({
+    children: r.map((c,ci)=>new TableCell({
+      borders:BDRS,
+      width:{size:widths[ci],type:WidthType.DXA},
+      shading:{fill:ri%2===0?C.white:C.gray1,type:ShadingType.CLEAR},
+      margins:{top:80,bottom:80,left:140,right:140},
+      children:[new Paragraph({children:[new TextRun({
+        text:c, font:"Arial", size:19,
+        color: ci===0 ? C.indigo : C.gray6,
+        bold: ci===0
+      })]})]
+    }))
+  }));
+  return new Table({width:{size:9360,type:WidthType.DXA}, columnWidths:widths, rows:[hRow,...dRows]});
+};
+
+// Colour swatch table
+const swatchTable = (swatches) => {
+  const widths = [1560,1560,1560,1560,1560,1560];
+  const cells = swatches.map(([hex,name,usage])=>new TableCell({
+    borders:NBDRS,
+    width:{size:1560,type:WidthType.DXA},
+    margins:{top:80,bottom:80,left:100,right:100},
+    children:[
+      new Paragraph({spacing:{before:0,after:40}, children:[new TextRun({text:" ", font:"Arial", size:28,
+        highlight: undefined
+      })],
+      shading:{fill:hex,type:ShadingType.CLEAR},
+      border:{bottom:{style:BorderStyle.SINGLE,size:1,color:"D1D5DB"}}}),
+      new Paragraph({spacing:{before:40,after:0}, children:[new TextRun({text:`#${hex}`,font:"Courier New",size:17,color:C.gray8,bold:true})]}),
+      new Paragraph({spacing:{before:0,after:0}, children:[new TextRun({text:name,font:"Arial",size:17,color:C.indigo,bold:true})]}),
+      new Paragraph({spacing:{before:0,after:0}, children:[new TextRun({text:usage,font:"Arial",size:16,color:C.gray4})]}),
+    ]
+  }));
+  return new Table({
+    width:{size:9360,type:WidthType.DXA},
+    columnWidths:widths,
+    rows:[new TableRow({children:cells})]
+  });
+};
+
+// Screen layout table (wireframe-style)
+const layoutTable = (zones) => {
+  // zones: [[label, bg, w], ...]
+  const cells = zones.map(([label,bg,w])=>new TableCell({
+    borders:BDRS,
+    width:{size:w,type:WidthType.DXA},
+    shading:{fill:bg,type:ShadingType.CLEAR},
+    margins:{top:200,bottom:200,left:120,right:120},
+    verticalAlign: VerticalAlign.CENTER,
+    children:[new Paragraph({
+      alignment:AlignmentType.CENTER,
+      children:[new TextRun({text:label,font:"Arial",size:18,color:C.gray8,bold:true})]
+    })]
+  }));
+  return new Table({
+    width:{size:9360,type:WidthType.DXA},
+    columnWidths:zones.map(z=>z[2]),
+    rows:[new TableRow({children:cells})]
+  });
+};
+
+// ── COVER ──────────────────────────────────────────────────────────────────
+const cover = [
+  new Paragraph({alignment:AlignmentType.CENTER, spacing:{before:1000,after:80},
+    children:[new TextRun({text:"DevForge",font:"Arial",size:80,bold:true,color:C.indigo})]}),
+  new Paragraph({alignment:AlignmentType.CENTER, spacing:{before:0,after:100},
+    children:[new TextRun({text:"UI / UX Design Document",font:"Arial",size:38,color:C.gray6})]}),
+  new Paragraph({alignment:AlignmentType.CENTER, spacing:{before:0,after:80},
+    children:[new TextRun({text:"Inspired by: DEV Community · Stack Overflow · Product Hunt",font:"Arial",size:22,color:C.gray4})]}),
+  new Paragraph({alignment:AlignmentType.CENTER, spacing:{before:0,after:80},
+    children:[new TextRun({text:"freeCodeCamp · CodePen · JSFiddle · GitHub",font:"Arial",size:22,color:C.gray4})]}),
+  new Paragraph({alignment:AlignmentType.CENTER, spacing:{before:0,after:600},
+    children:[new TextRun({text:"v1.0  ·  2025",font:"Arial",size:22,color:C.gray4})]}),
+  new Paragraph({
+    border:{bottom:{style:BorderStyle.SINGLE,size:6,color:C.indigo,space:1}},
+    spacing:{before:0,after:240},
+    children:[new TextRun("")]
+  }),
+];
+
+// ── DOCUMENT ───────────────────────────────────────────────────────────────
+const doc = new Document({
+  numbering:{config:[
+    {reference:"bullets",   levels:[{level:0,format:LevelFormat.BULLET,text:"•",alignment:AlignmentType.LEFT,style:{paragraph:{indent:{left:720,hanging:360}}}}]},
+    {reference:"subbullets",levels:[{level:0,format:LevelFormat.BULLET,text:"◦",alignment:AlignmentType.LEFT,style:{paragraph:{indent:{left:1080,hanging:360}}}}]},
+    {reference:"numbers",   levels:[{level:0,format:LevelFormat.DECIMAL,text:"%1.",alignment:AlignmentType.LEFT,style:{paragraph:{indent:{left:720,hanging:360}}}}]},
+  ]},
+  styles:{
+    default:{document:{run:{font:"Arial",size:21}}},
+    paragraphStyles:[
+      {id:"Heading1",name:"Heading 1",basedOn:"Normal",next:"Normal",quickFormat:true,
+       run:{size:36,bold:true,font:"Arial"},paragraph:{spacing:{before:480,after:160},outlineLevel:0}},
+      {id:"Heading2",name:"Heading 2",basedOn:"Normal",next:"Normal",quickFormat:true,
+       run:{size:28,bold:true,font:"Arial"},paragraph:{spacing:{before:320,after:120},outlineLevel:1}},
+      {id:"Heading3",name:"Heading 3",basedOn:"Normal",next:"Normal",quickFormat:true,
+       run:{size:22,bold:true,font:"Arial"},paragraph:{spacing:{before:200,after:80},outlineLevel:2}},
+    ]
+  },
+  sections:[{
+    properties:{page:{size:{width:12240,height:15840},margin:{top:1440,right:1440,bottom:1440,left:1440}}},
+    footers:{default:new Footer({children:[new Paragraph({
+      alignment:AlignmentType.CENTER,
+      children:[
+        new TextRun({text:"DevForge Design Doc  ·  Page ",font:"Arial",size:18,color:C.gray4}),
+        new TextRun({children:[PageNumber.CURRENT],font:"Arial",size:18,color:C.gray4}),
+      ]
+    })]})},
+    children:[
+
+// ════════════════════════════════════════════════════════════════
+// COVER
+// ════════════════════════════════════════════════════════════════
+...cover, ...sp(2),
+
+// ════════════════════════════════════════════════════════════════
+// 1. DESIGN PHILOSOPHY
+// ════════════════════════════════════════════════════════════════
+h1("1. Design Philosophy"),
+body("DevForge borrows the best UI patterns from seven leading developer platforms, strips out their weaknesses, and merges them into one coherent design language. The goal: a developer opens DevForge and it feels immediately familiar — like the best parts of every tool they already use."),
+...sp(1),
+
+lbl("Core principles"),
+bul("Clean left-rail navigation like DEV Community and freeCodeCamp — never hidden, never overwhelming."),
+bul("Card-first content layout like Product Hunt — every item is scannable in under 3 seconds."),
+bul("Code always looks beautiful — syntax highlighting and monospace fonts everywhere, like CodePen and JSFiddle."),
+bul("Voting is frictionless — a single upvote button like Product Hunt, with instant feedback."),
+bul("Tags are primary navigation — like Stack Overflow and DEV Community, tags filter everything."),
+bul("The profile page tells a story — not just a list of repos like GitHub, but a timeline of growth."),
+...sp(2),
+
+// ════════════════════════════════════════════════════════════════
+// 2. INSPIRATION MAP
+// ════════════════════════════════════════════════════════════════
+h1("2. Inspiration Source Map"),
+body("Every major UI feature in DevForge has a direct source. This table maps each borrowed pattern to its origin site and explains how DevForge improves it."),
+...sp(1),
+
+inspTable([
+  ["DEV Community",   "Left sidebar with tags + reading list",         "Persistent left rail: tags, streak counter, quick-post button"],
+  ["DEV Community",   "Article card: cover image + reactions row",     "Log / snippet cards with reaction bar (upvote, comment, bookmark)"],
+  ["DEV Community",   "Top / Latest / Relevant feed toggle",           "Feed tabs: Trending · Latest · Following · For You"],
+  ["DEV Community",   "User profile with post history",                "Profile page with heatmap, logs, snippets, reviews, projects"],
+  ["DEV Community",   "Tag pages with follow button",                  "Language/tag pages — follow a tag, personalise feed"],
+  ["Stack Overflow",  "Question list: vote count + answer count",      "Review submission cards: vote count + review count left-aligned"],
+  ["Stack Overflow",  "Answer voting + accepted answer green tick",    "PeerReview: upvote reviews, approved review gets green highlight"],
+  ["Stack Overflow",  "Reputation + badge system on profile",          "Unified reputation score + expertise badges on every profile"],
+  ["Stack Overflow",  "Tags on every post, filterable",                "TechTags on every item across all four modules"],
+  ["Stack Overflow",  "Bounty ribbon on questions",                    "Bounty badge on PeerReview submissions"],
+  ["Product Hunt",    "Daily launch list with upvote button left",     "BuildBoard trending list — big upvote button, tagline, tags"],
+  ["Product Hunt",    "Category sidebar + topic filters",              "Left filter rail: language · stage · looking for collab"],
+  ["Product Hunt",    "Product thumbnail + maker avatar",              "Project thumbnail + owner avatar on every BuildBoard card"],
+  ["Product Hunt",    "Comment thread on product page",                "Comment thread on project detail + review detail pages"],
+  ["Product Hunt",    "Maker reply badge",                             "Project owner's comments get 'Creator' badge in thread"],
+  ["freeCodeCamp",    "Progress tracking + streak display",            "Coding streak counter in navbar and profile hero"],
+  ["freeCodeCamp",    "Clean article reading experience",              "Log entry detail page: wide readable column, no clutter"],
+  ["freeCodeCamp",    "Curriculum-style tag grouping",                 "Skill tree view: group snippets/logs by language roadmap"],
+  ["CodePen",         "Live code preview pane",                        "Snippet detail: code block with Highlight.js + copy button"],
+  ["CodePen",         "Heart / like on pens",                         "Star button on snippets — increments star_count"],
+  ["CodePen",         "Fork button on every pen",                      "Remix button on every snippet — creates fork with attribution"],
+  ["CodePen",         "Profile grid of pens",                         "Profile's CodeVault tab: grid of your snippets with quality score"],
+  ["JSFiddle",        "Language selector (HTML/CSS/JS/Result)",        "Snippet language selector: Python / JS / SQL / Java / Other"],
+  ["JSFiddle",        "Share / embed snippet",                        "Share link + copy-embed for every snippet"],
+  ["GitHub",          "Contribution heatmap (52-week grid)",           "Activity heatmap on profile — but shows logs, not just commits"],
+  ["GitHub",          "Repository list with language colour dot",      "Snippet list with language colour dot (same convention)"],
+  ["GitHub",          "Star count on repos",                           "Star count on snippets — same mental model, familiar gesture"],
+]),
+...sp(2),
+
+// ════════════════════════════════════════════════════════════════
+// 3. COLOUR SYSTEM
+// ════════════════════════════════════════════════════════════════
+h1("3. Colour System"),
+body("One primary brand ramp (Indigo) plus four semantic colours. Every colour has a purpose — nothing decorative."),
+...sp(1),
+swatchTable([
+  ["4F46E5", "Indigo 600",  "Primary — CTAs, active states, links"],
+  ["EEF2FF", "Indigo 50",   "Card backgrounds, tag fills"],
+  ["111827", "Gray 900",    "Page background (dark mode), headings"],
+  ["F9FAFB", "Gray 50",     "Page background (light mode)"],
+  ["059669", "Emerald 600", "Success — approved reviews, streaks"],
+  ["DC2626", "Red 600",     "Danger — downvote, error states"],
+]),
+...sp(1),
+body("Language colour dots — matching GitHub's convention so developers instantly recognise them:"),
+...sp(1),
+swatchTable([
+  ["3572A5", "Python blue",    "Python snippets & logs"],
+  ["F7DF1E", "JS yellow",      "JavaScript items"],
+  ["B07219", "Java brown",     "Java items"],
+  ["336791", "SQL blue-gray",  "SQL items"],
+  ["6E4C13", "Other brown",    "Other languages"],
+  ["7C3AED", "DevForge violet","Platform-level accents"],
+]),
+...sp(2),
+
+// ════════════════════════════════════════════════════════════════
+// 4. TYPOGRAPHY
+// ════════════════════════════════════════════════════════════════
+h1("4. Typography"),
+table2(
+  ["Element","Font","Size","Weight","Use case"],
+  [2200,2000,1200,1200,2760],
+  [
+    ["Page title / H1",      "Inter / System UI",  "32px", "700", "Section headers, page names"],
+    ["Section title / H2",   "Inter / System UI",  "24px", "600", "Card headings, module titles"],
+    ["Card title / H3",      "Inter / System UI",  "18px", "600", "Snippet title, log title, project name"],
+    ["Body text",            "Inter / System UI",  "15px", "400", "Descriptions, feedback text, bios"],
+    ["Meta / label",         "Inter / System UI",  "13px", "400", "Dates, counts, tag names"],
+    ["Code (all contexts)",  "JetBrains Mono",     "13px", "400", "All code blocks, inline code, diffs"],
+    ["Tagline / pitch",      "Inter / System UI",  "15px", "400", "Project taglines, snippet descriptions"],
+    ["Badge / pill",         "Inter / System UI",  "11px", "500", "Language badges, status pills, reputation"],
+  ]
+),
+...sp(2),
+
+// ════════════════════════════════════════════════════════════════
+// 5. GLOBAL LAYOUT
+// ════════════════════════════════════════════════════════════════
+h1("5. Global Layout"),
+body("All pages share a three-column shell. The widths adjust per page type but the structure never changes — borrowed directly from DEV Community and Stack Overflow."),
+...sp(1),
+h3("Shell wireframe"),
+layoutTable([
+  ["LEFT RAIL\n240px\nNav + tags + streak", C.indigoL, 2200],
+  ["MAIN FEED\nFlex 1\nCards / content",    C.gray1,   5200],
+  ["RIGHT RAIL\n280px\nTrending + filters", "F3F4F6",  1960],
+]),
+...sp(1),
+lbl("Left rail contents — always visible"),
+bul("DevForge logo + site name at top"),
+bul("Primary navigation: Feed · CodeVault · PeerReview · BuildBoard"),
+bul("Your streak counter — flame icon + day count (freeCodeCamp-inspired)"),
+bul("Quick-post button — 'Log today' shortcut"),
+bul("Followed tags list with unread dots"),
+bul("Leaderboard mini-widget — top 3 this week"),
+...sp(1),
+lbl("Right rail contents — context-sensitive"),
+bul("Feed page: trending tags, 'New to DevForge' onboarding card"),
+bul("CodeVault: top-starred snippets this week"),
+bul("PeerReview: open submissions needing review, bounty total"),
+bul("BuildBoard: looking-for-collab projects, trending this hour"),
+...sp(2),
+
+// ════════════════════════════════════════════════════════════════
+// 6. NAVBAR
+// ════════════════════════════════════════════════════════════════
+h1("6. Navbar"),
+body("Sticky top bar, 56px tall, white background, 1px bottom border. Borrowed from GitHub and DEV Community."),
+...sp(1),
+layoutTable([
+  ["Logo", C.white, 900],
+  ["Search bar (full width)", C.gray2, 5200],
+  ["Notifications", C.white, 900],
+  ["+ New Post", C.indigoL, 1200],
+  ["Avatar", C.white, 1160],
+]),
+...sp(1),
+bul("Search bar: global search across all four modules — type-ahead shows logs, snippets, reviews, projects, users"),
+bul("Notifications bell: upvotes, approved reviews, collab requests, streak reminders"),
+bul("'+ New' button: dropdown with Log Today / New Snippet / Submit for Review / Post Project"),
+bul("Avatar dropdown: Profile · Dashboard · Settings · Sign out"),
+...sp(2),
+
+// ════════════════════════════════════════════════════════════════
+// 7. FEED PAGE
+// ════════════════════════════════════════════════════════════════
+h1("7. Home Feed (DEV Community + Product Hunt)"),
+body("The home feed mixes content from all four modules into one scrollable river. Inspired by DEV Community's layout with Product Hunt's upvote button style."),
+...sp(1),
+h3("Feed tabs"),
+layoutTable([
+  ["Trending",   C.indigoL, 1800],
+  ["Latest",     C.gray1,   1800],
+  ["Following",  C.gray1,   1800],
+  ["For You",    C.gray1,   1800],
+  ["Top This Week", C.gray1,1800],
+  ["   ", C.white, 360],
+]),
+...sp(1),
+h3("Feed card anatomy"),
+body("Each card is the same height regardless of type — 120px tall. Type is indicated by a left-border colour and a small pill badge. Borrowed from DEV Community's article cards."),
+...sp(1),
+table2(
+  ["Card type","Left border","Pill badge","Right side actions"],
+  [1800,1600,2200,3760],
+  [
+    ["DevLog entry",     "Emerald 600", "LOG",     "Mood icon · Hours · Quality score · Comment count"],
+    ["CodeVault snippet","Indigo 600",  "SNIPPET",  "Language dot · Stars · Remix count · Fork button"],
+    ["PeerReview sub.",  "Amber 600",  "REVIEW",   "Bounty badge · Answer count · Vote button"],
+    ["BuildBoard proj.", "Violet 600", "PROJECT",  "Upvote count · Stage badge · Collab badge"],
+  ]
+),
+...sp(1),
+h3("Card layout (left to right)"),
+layoutTable([
+  ["Upvote\n▲\n 12", C.indigoL, 720],
+  ["Type pill\n+ Author avatar\n+ Name · time ago", C.gray1, 2200],
+  ["Title (bold)\nTagline / first line\nTech tags row", C.white, 4400],
+  ["Meta\nstars/forks/bounty\nLanguage dot", C.gray1, 2040],
+]),
+...sp(2),
+
+// ════════════════════════════════════════════════════════════════
+// 8. CODEVAULT PAGE
+// ════════════════════════════════════════════════════════════════
+h1("8. CodeVault — Snippet Library (CodePen + GitHub Gists)"),
+body("CodeVault's layout is a two-panel page: left filter rail, right snippet grid. The snippet detail page is a full-width code viewer inspired by CodePen."),
+...sp(1),
+h3("Snippet list page layout"),
+layoutTable([
+  ["Filters\nLanguage\nSorted by\nStars / New", C.indigoL, 1800],
+  ["Snippet cards grid (2 columns)\nTitle · Language dot · Quality score\nCode preview (first 3 lines, monospace)\nStar / Fork / Remix row", C.gray1, 7560],
+]),
+...sp(1),
+h3("Snippet detail page"),
+layoutTable([
+  ["Code viewer\nFull-width monospace\nHighlight.js colours\nLine numbers\nCopy button", "F8F9FA", 6240],
+  ["Sidebar\nAuthor card\nQuality score ring\nVersion history\nRemix chain\nStar / Fork actions", C.indigoL, 3120],
+]),
+...sp(1),
+lbl("Snippet card contents"),
+bul("Language colour dot + language name (GitHub convention)"),
+bul("Quality score: coloured ring — green >80, amber 50–80, red <50"),
+bul("First 3 lines of code in monospace — truncated with fade"),
+bul("Star count + Fork/Remix count in bottom-right"),
+bul("'Remixed from username' attribution line if forked"),
+bul("Version badge: 'v3' pill in top-right corner"),
+...sp(1),
+lbl("Snippet detail — unique features"),
+bul("Syntax highlighted code block — Highlight.js, JetBrains Mono font"),
+bul("Copy to clipboard button — top-right of code block"),
+bul("Version dropdown — switch between v1, v2, v3 inline without page reload"),
+bul("Remix chain tree — shows ancestry: Original → User B → You"),
+bul("Star button — animates on click (CodePen-style heart bounce)"),
+bul("'Remix this snippet' button — opens editor with code pre-filled"),
+...sp(2),
+
+// ════════════════════════════════════════════════════════════════
+// 9. PEERREVIEW PAGE
+// ════════════════════════════════════════════════════════════════
+h1("9. PeerReview — Code Review Exchange (Stack Overflow)"),
+body("PeerReview's layout is the closest to Stack Overflow of all four modules — a question-list page and a question-detail page with threaded answers."),
+...sp(1),
+h3("Submission list page"),
+layoutTable([
+  ["Filters\nLanguage\nStatus\nBounty only\nUnanswered", C.indigoL, 1800],
+  ["Submission rows\nVote count + review count left-aligned (Stack Overflow style)\nTitle · Tags · Bounty badge · Time posted", C.gray1, 7560],
+]),
+...sp(1),
+h3("Submission row anatomy (Stack Overflow-inspired)"),
+layoutTable([
+  ["Votes\n▲ 12", C.indigoL, 680],
+  ["Reviews\n💬 3", "E8FDF5", 680],
+  ["Bounty\n+50 pts", C.amberL, 800],
+  ["Title + first line of code\nPosted by username · 2h ago · tags", C.white, 5440],
+  ["Language\nPython 🟦", "F0F4FF", 1760],
+]),
+...sp(1),
+h3("Review detail page"),
+layoutTable([
+  ["Full code submission\nHighlight.js block\nDescription / context", "F8F9FA", 6240],
+  ["Sidebar\nSubmitter card\nBounty amount\nStatus badge", C.amberL, 3120],
+]),
+...sp(1),
+body("Below the code block: review cards sorted by vote_score descending. Approved review pinned to top with green left border and 'Accepted' tick — identical to Stack Overflow's accepted answer pattern."),
+...sp(1),
+h3("Review card layout"),
+layoutTable([
+  ["▲ Vote\n14", C.indigoL, 680],
+  ["Reviewer avatar + name\nExpertise badges\nFeedback text\nSuggested code block (if any)\nVote row", C.white, 7120],
+  ["✓ Accepted\n+10 pts", "D1FAE5", 1560],
+]),
+...sp(1),
+lbl("Stack Overflow patterns borrowed directly"),
+bul("Vote count + answer count displayed left of title on list page"),
+bul("Accepted answer highlighted with green background + tick"),
+bul("Bounty ribbon with point value on both list and detail page"),
+bul("Tags as coloured pills at bottom of every submission"),
+bul("Sort tabs on review list: Votes · Newest · Active"),
+bul("Reputation number next to username everywhere"),
+...sp(2),
+
+// ════════════════════════════════════════════════════════════════
+// 10. BUILDBOARD PAGE
+// ════════════════════════════════════════════════════════════════
+h1("10. BuildBoard — Project Showcase (Product Hunt)"),
+body("BuildBoard is the closest to Product Hunt — a ranked list of projects with a large upvote button, thumbnail, tagline, and topic tags. The collab board is a unique addition."),
+...sp(1),
+h3("Trending project list (Product Hunt style)"),
+layoutTable([
+  ["▲\nUpvote\n42", C.indigoL, 760],
+  ["Thumbnail\n48×48px\nrounded", C.gray2, 760],
+  ["Project name (bold) + Tagline\nTech tags · Stage badge · Collab badge\nMaker avatar + name · posted 2h ago", C.white, 5600],
+  ["Comment\ncount\n💬 8", C.gray1, 760],
+  ["View\ncount\n👁 340", C.gray1, 760],
+  ["Share\n↗", C.gray1, 720],
+]),
+...sp(1),
+h3("Project detail page"),
+layoutTable([
+  ["Project hero\nLarge thumbnail + title + tagline\nUpvote button (large) + share", C.indigoL, 9360],
+]),
+...sp(),
+layoutTable([
+  ["Description + screenshots\nTech stack tags\nDemo link + GitHub link", C.white, 6240],
+  ["Maker card\nCollaborators list\nSimilar projects\nActivity log", C.gray1, 3120],
+]),
+...sp(1),
+lbl("Product Hunt patterns borrowed directly"),
+bul("Upvote button sits left of thumbnail — same position, same triangle icon"),
+bul("Thumbnail is 48×48px rounded square — same size convention"),
+bul("Tagline limited to 60 characters — forces a tight pitch"),
+bul("Topic tags as clickable pills — filter the whole board"),
+bul("'Maker' badge on project owner's comments in the thread"),
+bul("Daily leaderboard reset — top projects of today vs. all time"),
+...sp(1),
+lbl("Collab board (unique to DevForge)"),
+bul("Separate tab on BuildBoard: 'Looking for Collaborators'"),
+bul("Cards show project + 'Roles wanted' field — e.g. 'Frontend dev, UI designer'"),
+bul("'Request to join' button opens a modal with a message field"),
+bul("Owner sees inbox of collab requests — accept / decline"),
+...sp(2),
+
+// ════════════════════════════════════════════════════════════════
+// 11. PROFILE PAGE
+// ════════════════════════════════════════════════════════════════
+h1("11. Profile Page (GitHub + DEV Community + Stack Overflow)"),
+body("The profile page is the centrepiece of DevForge. It merges GitHub's heatmap, DEV Community's post history, and Stack Overflow's reputation badges into one page that tells the developer's full story."),
+...sp(1),
+h3("Profile hero (top strip)"),
+layoutTable([
+  ["Avatar\n80×80px\nrounded", C.gray2, 960],
+  ["Name · username\nBio · Location · GitHub link\nJoined date", C.white, 5640],
+  ["Reputation\n1,240 pts\n🔥 23-day streak", C.indigoL, 1560],
+  ["Follow\nbutton", C.gray1, 1200],
+]),
+...sp(1),
+h3("Activity heatmap (GitHub-inspired)"),
+body("52-week grid of coloured cells. Green intensity = activity level on that day. Tooltip on hover: '3 logs, 1 snippet, 2 reviews — Apr 14'. More detailed than GitHub's heatmap because it shows what type of activity."),
+...sp(1),
+h3("Profile tabs"),
+layoutTable([
+  ["Overview",  C.indigoL, 1400],
+  ["DevLogs",   C.gray1,   1200],
+  ["Snippets",  C.gray1,   1200],
+  ["Reviews",   C.gray1,   1200],
+  ["Projects",  C.gray1,   1200],
+  ["Badges",    C.gray1,   1200],
+  ["  ",        C.white,   960],
+]),
+...sp(1),
+lbl("Overview tab contents"),
+bul("Streak card: current streak + longest streak + this week's hours"),
+bul("Weekly digest: auto-generated summary of last 7 days"),
+bul("Pinned project: one project the user highlights (GitHub pinned repos)"),
+bul("Expertise badges grid: language badges earned through PeerReview"),
+bul("Recent activity: last 5 items across all modules"),
+...sp(1),
+lbl("Badges tab — Stack Overflow inspired"),
+bul("Language badges: Python Beginner / Python Expert / Django Expert etc."),
+bul("Streak badges: 7-day streak / 30-day streak / 100-day streak"),
+bul("Community badges: Top Reviewer This Week / Most Remixed Snippet"),
+bul("Each badge shows: name + description + date earned"),
+...sp(2),
+
+// ════════════════════════════════════════════════════════════════
+// 12. DEVLOG ENTRY PAGE
+// ════════════════════════════════════════════════════════════════
+h1("12. DevLog — Post & Detail (DEV Community + freeCodeCamp)"),
+body("Logging a daily entry should be fast — under 30 seconds. The post form is a minimal modal overlay. The entry detail is a clean reading experience borrowed from freeCodeCamp's article layout."),
+...sp(1),
+h3("Quick-log modal (triggered from left rail button)"),
+bul("Full-width text area: 'What did you work on today?'"),
+bul("Inline row below: hours spent (number input) + mood selector (3 emoji buttons)"),
+bul("Tag input: type and press Enter — autocompletes from existing tags"),
+bul("Quality score preview: live updates as you type — '74 / 100'"),
+bul("Post button: large indigo, keyboard shortcut Ctrl+Enter"),
+...sp(1),
+h3("Log entry detail page"),
+layoutTable([
+  ["Log content\nWide readable column\n680px max-width centered\nBody text 17px line-height 1.7", C.white, 6500],
+  ["Sidebar\nQuality score ring\nAuthor card\nRelated logs\nTags", C.gray1, 2860],
+]),
+...sp(1),
+lbl("freeCodeCamp reading experience patterns borrowed"),
+bul("Max-width 680px content column — no wide text that strains eyes"),
+bul("Large line-height (1.7) on body text — easy to read on any screen"),
+bul("Reading time estimate at top: '2 min read'"),
+bul("Reaction bar fixed at bottom on scroll: 🔥 💡 👏 + comment count"),
+...sp(2),
+
+// ════════════════════════════════════════════════════════════════
+// 13. COMPONENT LIBRARY
+// ════════════════════════════════════════════════════════════════
+h1("13. Reusable Component Library"),
+body("All components are built once in HTML/CSS and reused across all four modules. This keeps the design consistent and the build fast."),
+...sp(1),
+table2(
+  ["Component","Description","Used in"],
+  [2000,4560,2800],
+  [
+    ["UpvoteButton",     "Triangle icon + count. Filled indigo when voted. Animates on click.",         "Feed, CodeVault, PeerReview, BuildBoard"],
+    ["LanguageDot",      "8px coloured circle + language name. GitHub colour convention.",              "All modules"],
+    ["QualityRing",      "SVG circle progress. Green >80, amber 50–80, red <50.",                      "CodeVault, DevLog"],
+    ["ExpertiseBadge",   "Language icon + 'Expert' or 'Beginner' label. Earned via PeerReview.",       "Profile, PeerReview reviewer cards"],
+    ["StreakCounter",    "Flame icon + number. Pulses on streak increase.",                            "Left rail, Profile hero"],
+    ["BountyBadge",      "Amber pill: '+50 pts'. Shows on PeerReview submissions with bounty.",        "PeerReview list, detail"],
+    ["AcceptedTick",     "Green tick + 'Accepted' label. Only on approved PeerReview answers.",        "PeerReview detail"],
+    ["RemixChain",       "Horizontal chain: Original → User B → You. Links to each version.",          "CodeVault detail"],
+    ["MoodSelector",     "Three emoji buttons: 😤 😊 🌊 (frustrated / focused / flow).",              "DevLog post form"],
+    ["CollabBadge",      "Indigo pill: 'Open to Collab'. Click filters BuildBoard.",                   "BuildBoard cards, Profile"],
+    ["TagPill",          "Rounded pill, indigo-50 fill, indigo-800 text. Clickable filter.",           "All modules everywhere"],
+    ["CodeBlock",        "Highlight.js + JetBrains Mono + line numbers + copy button.",                "CodeVault, PeerReview"],
+    ["ActivityHeatmap",  "52×7 SVG grid. Green intensity = activity. Tooltip on hover.",               "Profile overview tab"],
+    ["WeeklyDigest",     "Auto-generated amber card: logs · hours · top tags · best mood.",            "Profile overview tab"],
+    ["MakerBadge",       "Small pill: 'Creator'. Product Hunt convention for owner comments.",         "BuildBoard comment threads"],
+  ]
+),
+...sp(2),
+
+// ════════════════════════════════════════════════════════════════
+// 14. INTERACTION PATTERNS
+// ════════════════════════════════════════════════════════════════
+h1("14. Interaction & Micro-animation Patterns"),
+body("Micro-animations borrowed from CodePen and Product Hunt make the interface feel alive without being distracting."),
+...sp(1),
+table2(
+  ["Interaction","Animation","Inspired by"],
+  [2400,4200,2760],
+  [
+    ["Upvote button click",     "Triangle fills indigo, count increments, slight bounce scale(1.2→1.0)",    "Product Hunt"],
+    ["Star a snippet",          "Star fills yellow, burst of tiny stars fan out for 300ms",                 "CodePen heart"],
+    ["Post a log",              "Modal slides down, streak counter pulses, +5pts toast appears top-right",  "freeCodeCamp"],
+    ["Streak increment",        "Flame icon glows orange for 1 second on login if streak continues",        "freeCodeCamp"],
+    ["Badge unlock",            "Full-width toast: badge icon + name + 'Unlocked!' slides in from right",  "Stack Overflow"],
+    ["Copy code button",        "Button text changes to 'Copied!' for 2 seconds, then resets",              "GitHub / CodePen"],
+    ["Remix a snippet",         "Fork icon spins 360° then editor opens with code pre-filled",              "CodePen fork"],
+    ["Collab request sent",     "Button changes to 'Request sent ✓', no page reload",                       "Product Hunt"],
+    ["Review approved",         "Review card background fades to green-50, tick icon animates in",          "Stack Overflow"],
+    ["Feed card hover",         "Card lifts with box-shadow 0 4px 12px rgba(0,0,0,0.08)",                  "DEV Community"],
+  ]
+),
+...sp(2),
+
+// ════════════════════════════════════════════════════════════════
+// 15. RESPONSIVE DESIGN
+// ════════════════════════════════════════════════════════════════
+h1("15. Responsive Design"),
+table2(
+  ["Breakpoint","Layout change","Priority"],
+  [1800,5760,1800],
+  [
+    ["Desktop (>1280px)",  "Three-column shell: left rail 240px + feed + right rail 280px",             "Full experience"],
+    ["Tablet (768–1280px)","Right rail hidden. Left rail collapses to icon-only 64px.",                 "Core features only"],
+    ["Mobile (<768px)",    "Left rail becomes bottom tab bar (5 tabs). Single column feed.",            "Feed + post + profile"],
+    ["Mobile — code view", "CodeVault detail: code block goes full width, sidebar moves below code.",   "Read-only optimised"],
+    ["Mobile — post form", "Quick-log modal goes full screen on mobile.",                               "Posting must stay easy"],
+  ]
+),
+...sp(2),
+
+// ════════════════════════════════════════════════════════════════
+// 16. DJANGO TEMPLATE STRUCTURE
+// ════════════════════════════════════════════════════════════════
+h1("16. Django Template Structure"),
+body("One base template, four module templates, shared component partials. CSS loaded from Tailwind CDN, JS loaded per-page only where needed."),
+...sp(1),
+code("templates/"),
+code("├── base.html               ← navbar + left rail + right rail shell"),
+code("├── accounts/"),
+code("│   ├── profile.html        ← heatmap + tabs + reputation"),
+code("│   └── login.html"),
+code("├── logs/"),
+code("│   ├── feed.html           ← DevLog cards list"),
+code("│   ├── detail.html         ← single log reading view"),
+code("│   └── _card.html          ← reusable log card partial"),
+code("├── snippets/"),
+code("│   ├── list.html           ← CodeVault grid"),
+code("│   ├── detail.html         ← code viewer + sidebar"),
+code("│   └── _card.html          ← snippet card partial"),
+code("├── reviews/"),
+code("│   ├── list.html           ← submission list (Stack Overflow style)"),
+code("│   ├── detail.html         ← code + review thread"),
+code("│   └── _review_card.html   ← single review with voting"),
+code("├── projects/"),
+code("│   ├── list.html           ← BuildBoard trending list"),
+code("│   ├── detail.html         ← project page + comments"),
+code("│   └── _card.html          ← project card partial"),
+code("└── components/"),
+code("    ├── _upvote.html"),
+code("    ├── _tag_pill.html"),
+code("    ├── _code_block.html"),
+code("    ├── _quality_ring.html"),
+code("    └── _heatmap.html"),
+...sp(2),
+
+// ════════════════════════════════════════════════════════════════
+// 17. SUMMARY
+// ════════════════════════════════════════════════════════════════
+h1("17. Design Summary"),
+body("DevForge's UI is not original — it is intentionally assembled from the best patterns that developers already know and trust. The goal is zero learning curve: a developer sits down and immediately knows how to upvote, how to browse by tag, how to post code, and how to read a review."),
+...sp(1),
+table2(
+  ["Source site","What DevForge takes from it"],
+  [2400,6960],
+  [
+    ["DEV Community",  "Left-rail navigation, feed card layout, tag pages, reading experience"],
+    ["Stack Overflow", "Vote + answer count on list, accepted answer, bounty badge, reputation on profile"],
+    ["Product Hunt",   "Upvote button left of thumbnail, tagline limit, daily trending, maker badge"],
+    ["freeCodeCamp",   "Streak counter, clean reading column, progress encouragement"],
+    ["CodePen",        "Star animation, fork/remix button, code preview in cards, copy button"],
+    ["JSFiddle",       "Language selector, snippet embed/share, code-first card design"],
+    ["GitHub",         "52-week contribution heatmap, language colour dots, star convention"],
+  ]
+),
+...sp(1),
+new Paragraph({
+  spacing:{before:200,after:120},
+  border:{left:{style:BorderStyle.SINGLE,size:10,color:C.indigo,space:12}},
+  indent:{left:480},
+  children:[new TextRun({
+    text:"\"DevForge looks familiar the first time you open it — because it borrows the best from every tool you already use. The uniqueness is in what it connects, not what it invents.\"",
+    font:"Arial",size:22,color:C.gray6,italics:true
+  })]
+}),
+...sp(2),
+
+new Paragraph({
+  border:{top:{style:BorderStyle.SINGLE,size:4,color:C.indigo,space:8}},
+  alignment:AlignmentType.CENTER,
+  spacing:{before:200,after:80},
+  children:[new TextRun({text:"DevForge Design Document  ·  v1.0  ·  2025  ·  Built with Django",font:"Arial",size:18,color:C.gray4})]
+}),
+
+    ]}]
+});
+
+Packer.toBuffer(doc).then(b=>{
+  fs.writeFileSync('/mnt/user-data/outputs/DevForge_Design_Doc.docx',b);
+  console.log('Done');
+});

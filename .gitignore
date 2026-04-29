@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.pyc
+db.sqlite3
+.env
+media/
+prd_extracted.txt
+design_doc.html
+DevForge_Design_Doc.html
+DevForge_PRD.docx
+prd_extracted.txt
+project_ideas_explorer.html
+techstack.txt

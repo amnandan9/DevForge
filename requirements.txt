@@ -1,0 +1,6 @@
+django==4.2
+Pillow
+mysqlclient
+django-crispy-forms
+python-dotenv
+whitenoise
