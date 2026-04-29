@@ -26,25 +26,46 @@
     <div class="m-layout">
         <!-- Sidebar -->
         <aside class="m-sidebar">
-            <div style="font-family:'Space Mono',monospace;font-size:14px;font-weight:700;color:var(--accent2);margin-bottom:20px;padding:4px 10px">DevForge</div>
-            <a href="/" class="m-sidebar-item"><span class="m-sidebar-icon">📅</span> DevLog</a>
-            <a href="/vault/" class="m-sidebar-item"><span class="m-sidebar-icon">📦</span> CodeVault</a>
-            <a href="/review/" class="m-sidebar-item"><span class="m-sidebar-icon">🔍</span> PeerReview</a>
-            <a href="/board/" class="m-sidebar-item"><span class="m-sidebar-icon">🚀</span> BuildBoard</a>
-            <div style="height:1px;background:rgba(255,255,255,.07);margin:12px 0"></div>
+            <div style="font-family:'Space Mono',monospace; font-size:18px; font-weight:700; color:var(--accent2); margin-bottom:32px; padding:0 12px;">DevForge</div>
+            
+            <a href="/" class="m-sidebar-item {% if request.path == '/' %}active{% endif %}">
+                <span class="m-sidebar-icon">📅</span> DevLog
+            </a>
+            <a href="/vault/" class="m-sidebar-item {% if '/vault/' in request.path %}active{% endif %}">
+                <span class="m-sidebar-icon">📦</span> CodeVault
+            </a>
+            <a href="/review/" class="m-sidebar-item {% if '/review/' in request.path %}active{% endif %}">
+                <span class="m-sidebar-icon">🔍</span> PeerReview
+            </a>
+            <a href="/board/" class="m-sidebar-item {% if '/board/' in request.path %}active{% endif %}">
+                <span class="m-sidebar-icon">🚀</span> BuildBoard
+            </a>
+            
+            <div style="height:1px; background:rgba(255,255,255,.07); margin:20px 0;"></div>
             
             {% if user.is_authenticated %}
-                <a href="{% url 'profile' user.username %}" class="m-sidebar-item"><span class="m-sidebar-icon">👤</span> Profile</a>
-                <a href="{% url 'logout' %}" class="m-sidebar-item"><span class="m-sidebar-icon">🚪</span> Logout</a>
-                <div style="height:1px;background:rgba(255,255,255,.07);margin:12px 0"></div>
-                <div style="padding:8px 10px">
-                    <div style="font-family:'Space Mono',monospace;font-size:10px;color:#5B5B7A;text-transform:uppercase;margin-bottom:6px">Reputation</div>
-                    <div style="font-family:'Space Mono',monospace;font-size:20px;font-weight:700;color:var(--accent2)">{{ user.reputation }}</div>
-                    <div style="font-size:11px;color:#7070A0;margin-top:2px">🔥 {{ user.current_streak }} day streak</div>
+                <a href="{% url 'profile' user.username %}" class="m-sidebar-item {% if '/accounts/@' in request.path %}active{% endif %}">
+                    <span class="m-sidebar-icon">👤</span> Profile
+                </a>
+                <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="m-sidebar-item" style="background:none; border:none; width:100%; cursor:pointer; text-align:left;">
+                        <span class="m-sidebar-icon">🚪</span> Logout
+                    </button>
+                </form>
+                
+                <div style="margin-top:auto; padding:16px 12px; background:rgba(255,255,255,0.03); border-radius:12px;">
+                    <div style="font-family:'Space Mono',monospace; font-size:10px; color:#5B5B7A; text-transform:uppercase; margin-bottom:8px;">Reputation</div>
+                    <div style="font-family:'Space Mono',monospace; font-size:24px; font-weight:700; color:var(--accent2)">{{ user.reputation }}</div>
+                    <div style="font-size:12px; color:#7070A0; margin-top:4px;">🔥 {{ user.current_streak }} day streak</div>
                 </div>
             {% else %}
-                <a href="{% url 'login' %}" class="m-sidebar-item"><span class="m-sidebar-icon">🔑</span> Login</a>
-                <a href="{% url 'signup' %}" class="m-sidebar-item"><span class="m-sidebar-icon">✨</span> Sign Up</a>
+                <a href="{% url 'login' %}" class="m-sidebar-item {% if '/accounts/login/' in request.path %}active{% endif %}">
+                    <span class="m-sidebar-icon">🔑</span> Login
+                </a>
+                <a href="{% url 'signup' %}" class="m-sidebar-item {% if '/accounts/signup/' in request.path %}active{% endif %}">
+                    <span class="m-sidebar-icon">✨</span> Sign Up
+                </a>
             {% endif %}
         </aside>
 
@@ -52,14 +73,25 @@
         <main class="m-main">
             <!-- Top Nav -->
             <nav class="m-nav">
-                {% block nav_tabs %}
-                {% endblock %}
+                <div style="display:flex; gap:12px;">
+                    {% block nav_tabs %}
+                    {% endblock %}
+                </div>
+                
+                <div style="margin-left:auto; display:flex; align-items:center; gap:16px;">
+                    {% if user.is_authenticated %}
+                        <div style="font-size:13px; font-weight:500; color:var(--muted);">{{ user.username }}</div>
+                        <div class="m-avatar" style="width:32px; height:32px; border-radius:8px; font-size:11px;">
+                            {% if user.avatar %}<img src="{{ user.avatar.url }}">{% else %}{{ user.username|first|upper }}{% endif %}
+                        </div>
+                    {% endif %}
+                </div>
             </nav>
             
             <div class="m-content">
                 {% if messages %}
                     {% for message in messages %}
-                        <div class="alert alert-{{ message.tags }}" style="padding:10px; margin-bottom:10px; border-radius: var(--radius); background: var(--surface2);">
+                        <div class="alert alert-{{ message.tags }}" style="padding:12px 16px; margin-bottom:20px; border-radius:12px; background:var(--surface2); border:1px solid var(--border); font-size:14px;">
                             {{ message }}
                         </div>
                     {% endfor %}
@@ -71,12 +103,12 @@
 
             <!-- Mobile Bottom Bar -->
             <div class="m-mobile-bar">
-                <a href="/" class="m-mobile-item">📅</a>
-                <a href="/vault/" class="m-mobile-item">📦</a>
-                <a href="/review/" class="m-mobile-item">🔍</a>
-                <a href="/board/" class="m-mobile-item">🚀</a>
+                <a href="/" class="m-mobile-item {% if request.path == '/' %}active{% endif %}">📅</a>
+                <a href="/vault/" class="m-mobile-item {% if '/vault/' in request.path %}active{% endif %}">📦</a>
+                <a href="/review/" class="m-mobile-item {% if '/review/' in request.path %}active{% endif %}">🔍</a>
+                <a href="/board/" class="m-mobile-item {% if '/board/' in request.path %}active{% endif %}">🚀</a>
                 {% if user.is_authenticated %}
-                <a href="{% url 'profile' user.username %}" class="m-mobile-item">👤</a>
+                <a href="{% url 'profile' user.username %}" class="m-mobile-item {% if '/accounts/@' in request.path %}active{% endif %}">👤</a>
                 {% else %}
                 <a href="{% url 'login' %}" class="m-mobile-item">🔑</a>
                 {% endif %}

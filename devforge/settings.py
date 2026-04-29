@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     
     # Third party
     'crispy_forms',
+    'crispy_bootstrap4',
 
     # Local apps
     'accounts',
@@ -140,6 +141,7 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 AUTH_USER_MODEL = 'accounts.User'
 
+CRISPY_ALLOWED_TEMPLATE_PACKS = 'bootstrap4'
 CRISPY_TEMPLATE_PACK = 'bootstrap4'
 
 LOGIN_REDIRECT_URL = '/'
