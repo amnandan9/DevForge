@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Upload Snippet - DevForge{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; background: #fff; padding: 30px; border-radius: var(--radius-lg); border: 1px solid var(--border);">
+    <h2 style="font-family:'Space Mono',monospace; margin-bottom: 20px;">Upload to CodeVault</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+            <a href="{% url 'vault_grid' %}" class="m-btn m-btn-ghost">Cancel</a>
+            <button type="submit" class="m-btn m-btn-solid">Upload Snippet</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

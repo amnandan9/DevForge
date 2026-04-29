@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Fork {{ original.title }} - DevForge{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; background: #fff; padding: 30px; border-radius: var(--radius-lg); border: 1px solid var(--border);">
+    <h2 style="font-family:'Space Mono',monospace; margin-bottom: 20px;">Fork Snippet</h2>
+    <p style="margin-bottom:20px; font-size:14px; color:var(--muted);">You are creating a new remix of <strong>{{ original.title }}</strong> by <strong>{{ original.user.username }}</strong>.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+            <a href="{% url 'snippet_detail' original.pk %}" class="m-btn m-btn-ghost">Cancel</a>
+            <button type="submit" class="m-btn m-btn-solid">Create Fork</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

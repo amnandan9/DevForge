@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}{{ snippet.title }} - DevForge{% endblock %}
+
+{% block content %}
+<div style="background:#fff; border-radius:var(--radius-lg); border:1px solid var(--border); overflow:hidden;">
+    <div style="padding:20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:flex-start;">
+        <div>
+            <h2 style="font-family:'Space Mono',monospace; margin-bottom:4px;">{{ snippet.title }}</h2>
+            <div style="font-size:13px; color:var(--muted);">
+                by <a href="{% url 'profile' snippet.user.username %}" style="color:var(--accent);">{{ snippet.user.username }}</a>
+                {% if snippet.forked_from %}
+                · forked from <a href="{% url 'snippet_detail' snippet.forked_from.pk %}" style="color:var(--accent);">{{ snippet.forked_from.title }}</a>
+                {% endif %}
+                · ★ {{ avg_rating }}
+            </div>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <a href="{% url 'fork_snippet' snippet.pk %}" class="m-btn m-btn-ghost">🍴 Fork</a>
+        </div>
+    </div>
+    
+    {% if snippet.description %}
+    <div style="padding:20px; border-bottom:1px solid var(--border); font-size:14px;">
+        {{ snippet.description }}
+    </div>
+    {% endif %}
+    
+    <div style="background:var(--code-bg); position:relative;">
+        <div style="position:absolute; top:12px; right:12px; display:flex; gap:8px;">
+            <select style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:4px; padding:4px 8px; font-size:12px;">
+                <option value="latest">Latest Version</option>
+                {% for version in versions %}
+                <option value="{{ version.pk }}">v{{ version.version_number }} ({{ version.created_at|date:"M d" }})</option>
+                {% endfor %}
+            </select>
+            <span style="background:rgba(255,255,255,0.1); color:#fff; border-radius:4px; padding:4px 8px; font-size:12px; font-family:'Space Mono',monospace;">{{ snippet.language }}</span>
+        </div>
+        <pre style="margin:0; padding:40px 20px 20px 20px;"><code class="language-{{ snippet.language }}">{{ snippet.code }}</code></pre>
+    </div>
+</div>
+{% endblock %}

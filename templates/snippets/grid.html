@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}CodeVault - DevForge{% endblock %}
+
+{% block nav_tabs %}
+<a href="{% url 'vault_grid' %}" class="m-sidebar-item active">All Snippets</a>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h2 style="font-family:'Space Mono',monospace;">CodeVault</h2>
+    <a href="{% url 'new_snippet' %}" class="m-btn m-btn-solid">Upload Snippet</a>
+</div>
+
+<div class="grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:20px;">
+    {% for snippet in snippets %}
+    <a href="{% url 'snippet_detail' snippet.pk %}" style="display:block; text-decoration:none;">
+        <div style="background:var(--code-bg); border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border); transition:transform 0.2s;">
+            <div style="padding:8px 12px; background:rgba(0,0,0,0.3); border-bottom:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:12px; color:#fff; font-family:'Space Mono',monospace;">{{ snippet.language }}</span>
+                <span style="font-size:12px; color:var(--accent4);">★ {{ snippet.avg_rating|default:"0.0"|floatformat:1 }}</span>
+            </div>
+            <div style="padding:16px;">
+                <h3 style="color:#fff; font-size:16px; margin-bottom:8px;">{{ snippet.title }}</h3>
+                <div style="font-size:12px; color:var(--muted); margin-bottom:12px;">by {{ snippet.user.username }}</div>
+                <pre style="margin:0;"><code class="language-{{ snippet.language }}" style="background:transparent; padding:0; overflow:hidden; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical;">{{ snippet.code }}</code></pre>
+            </div>
+        </div>
+    </a>
+    {% empty %}
+    <p>No snippets found.</p>
+    {% endfor %}
+</div>
+{% endblock %}
