@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load snippet_extras %}
 {% block title %}{{ snippet.title }} - DevForge{% endblock %}
 
 {% block breadcrumbs %}
@@ -43,6 +44,18 @@
         <button class="df-btn df-btn-secondary" style="width: 100%;" onclick="copyCode()">
             <span>📋</span> Copy Code
         </button>
+    </div>
+
+    <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border-muted);">
+        <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 12px;">Reactions</div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            {% with reactions=snippet.reactions.all %}
+            <button class="snip-react" data-type="heart" style="background: var(--bg-deep); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; cursor: pointer; color: var(--text-muted);">❤️ <span class="count">{{ reactions|filter_type:'heart'|length }}</span></button>
+            <button class="snip-react" data-type="unicorn" style="background: var(--bg-deep); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; cursor: pointer; color: var(--text-muted);">🦄 <span class="count">{{ reactions|filter_type:'unicorn'|length }}</span></button>
+            <button class="snip-react" data-type="clap" style="background: var(--bg-deep); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; cursor: pointer; color: var(--text-muted);">🙌 <span class="count">{{ reactions|filter_type:'clap'|length }}</span></button>
+            <button class="snip-react" data-type="idea" style="background: var(--bg-deep); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; cursor: pointer; color: var(--text-muted);">💡 <span class="count">{{ reactions|filter_type:'idea'|length }}</span></button>
+            {% endwith %}
+        </div>
     </div>
 </div>
 
@@ -128,6 +141,41 @@
             alert('Code copied to clipboard!');
         });
     }
+
+    document.querySelectorAll('.snip-react').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const type = this.getAttribute('data-type');
+            fetch("{% url 'snippet_reaction_api' snippet.pk %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ type: type })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'added' || data.status === 'removed') {
+                    // Simple refresh of counts or just update this one
+                    // For now, let's just refresh the count for this specific button
+                    const countSpan = this.querySelector('.count');
+                    let currentCount = parseInt(countSpan.innerText);
+                    countSpan.innerText = data.status === 'added' ? currentCount + 1 : currentCount - 1;
+                    
+                    this.style.transform = 'scale(1.2)';
+                    setTimeout(() => this.style.transform = 'scale(1)', 200);
+                    
+                    if (data.status === 'added') {
+                        this.style.borderColor = 'var(--accent)';
+                        this.style.color = 'var(--accent)';
+                    } else {
+                        this.style.borderColor = 'var(--border)';
+                        this.style.color = 'var(--text-muted)';
+                    }
+                }
+            });
+        });
+    });
 </script>
 {% endblock %}
 

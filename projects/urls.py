@@ -9,4 +9,5 @@ urlpatterns = [
     path('<int:pk>/vote/', views.project_vote_api, name='project_vote'),
     path('inbox/', views.collab_inbox_view, name='collab_inbox'),
     path('request/<int:pk>/respond/', views.respond_collab_api, name='respond_collab'),
+    path('api/reaction/<int:pk>/', views.project_reaction_api, name='project_reaction_api'),
 ]

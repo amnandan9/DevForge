@@ -41,3 +41,12 @@ class Bookmark(models.Model):
     
     class Meta:
         unique_together = ('user', 'snippet')
+
+class SnippetReaction(models.Model):
+    REACTION_TYPES = [('heart', '❤️'), ('unicorn', '🦄'), ('clap', '🙌'), ('idea', '💡')]
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    snippet = models.ForeignKey(Snippet, on_delete=models.CASCADE, related_name='reactions')
+    reaction_type = models.CharField(max_length=20, choices=REACTION_TYPES)
+    
+    class Meta:
+        unique_together = ('user', 'snippet', 'reaction_type')

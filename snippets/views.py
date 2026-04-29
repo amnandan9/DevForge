@@ -1,10 +1,29 @@
 from django.shortcuts import render, redirect, get_object_or_404
 import json
 from django.contrib.auth.decorators import login_required
-from .models import Snippet, SnippetVersion, SnippetRating
+from .models import Snippet, SnippetVersion, SnippetRating, SnippetReaction
 from .forms import SnippetForm
 from django.db.models import Avg
 from django.http import JsonResponse
+
+@login_required
+def snippet_reaction_api(request, pk):
+    if request.method == 'POST':
+        snippet = get_object_or_404(Snippet, pk=pk)
+        try:
+            data = json.loads(request.body)
+            r_type = data.get('type', 'heart')
+        except:
+            r_type = 'heart'
+            
+        reaction_qs = SnippetReaction.objects.filter(user=request.user, snippet=snippet, reaction_type=r_type)
+        if reaction_qs.exists():
+            reaction_qs.delete()
+            return JsonResponse({'status': 'removed', 'type': r_type, 'count': snippet.reactions.count()})
+        else:
+            SnippetReaction.objects.create(user=request.user, snippet=snippet, reaction_type=r_type)
+            return JsonResponse({'status': 'added', 'type': r_type, 'count': snippet.reactions.count()})
+    return JsonResponse({'error': 'Invalid request'}, status=400)
 
 @login_required
 def snippet_rate_api(request, pk):

@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
-from .models import Project, ProjectVote, CollabRequest
+from .models import Project, ProjectVote, CollabRequest, ProjectReaction
 from .forms import ProjectForm, CollabRequestForm
 
 @login_required
@@ -25,6 +25,25 @@ def project_vote_api(request, pk):
             project.owner.save(update_fields=['reputation'])
             project.compute_trending()
             return JsonResponse({'status': 'voted', 'count': project.vote_count})
+    return JsonResponse({'error': 'Invalid request'}, status=400)
+
+@login_required
+def project_reaction_api(request, pk):
+    if request.method == 'POST':
+        project = get_object_or_404(Project, pk=pk)
+        try:
+            data = json.loads(request.body)
+            r_type = data.get('type', 'heart')
+        except:
+            r_type = 'heart'
+            
+        reaction_qs = ProjectReaction.objects.filter(user=request.user, project=project, reaction_type=r_type)
+        if reaction_qs.exists():
+            reaction_qs.delete()
+            return JsonResponse({'status': 'removed', 'type': r_type, 'count': project.reactions.count()})
+        else:
+            ProjectReaction.objects.create(user=request.user, project=project, reaction_type=r_type)
+            return JsonResponse({'status': 'added', 'type': r_type, 'count': project.reactions.count()})
     return JsonResponse({'error': 'Invalid request'}, status=400)
 
 def board_view(request):
