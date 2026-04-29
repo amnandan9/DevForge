@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
 from .models import DevLog
 from .forms import DevLogForm
 from django.utils import timezone
@@ -35,3 +36,14 @@ def weekly_digest_view(request, username):
         'profile_username': username,
         'total_hours': total_hours
     })
+
+def heatmap_data_view(request, username):
+    year_ago = timezone.now() - timedelta(days=365)
+    logs = DevLog.objects.filter(user__username=username, created_at__gte=year_ago).values('created_at__date', 'hours')
+    
+    data = {}
+    for log in logs:
+        date_str = log['created_at__date'].strftime('%Y-%m-%d')
+        data[date_str] = data.get(date_str, 0) + float(log['hours'])
+        
+    return JsonResponse(data)

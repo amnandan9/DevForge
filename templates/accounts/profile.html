@@ -36,15 +36,42 @@
             <div class="stat-val" style="font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:var(--accent);">{{ user_profile.longest_streak }}</div>
             <div class="stat-lbl" style="font-size:11px;color:var(--muted);">longest streak</div>
         </div>
-        <!-- Placeholders for logs and hours -->
         <div class="stat-card" style="text-align:center;">
-            <div class="stat-val" style="font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:var(--accent);">0</div>
+            <div class="stat-val" style="font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:var(--accent);">{{ user_profile.logs.count|default:"0" }}</div>
             <div class="stat-lbl" style="font-size:11px;color:var(--muted);">total logs</div>
         </div>
         <div class="stat-card" style="text-align:center;">
-            <div class="stat-val" style="font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:var(--accent);">0</div>
-            <div class="stat-lbl" style="font-size:11px;color:var(--muted);">hours logged</div>
+            <div class="stat-val" style="font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:var(--accent);">{{ user_profile.projects.count|default:"0" }}</div>
+            <div class="stat-lbl" style="font-size:11px;color:var(--muted);">projects</div>
+        </div>
+    </div>
+    
+    <div style="background:#fff; border-radius:var(--radius-lg); border:1px solid var(--border); padding:24px; margin-bottom:20px;">
+        <h3 style="font-size:14px; text-transform:uppercase; color:var(--muted); margin-bottom:16px;">Activity Heatmap</h3>
+        <div id="heatmap-container" data-username="{{ user_profile.username }}">
+            <p style="font-size:13px; color:var(--muted);">Loading heatmap...</p>
+        </div>
+    </div>
+    
+    <div style="background:#fff; border-radius:var(--radius-lg); border:1px solid var(--border); padding:24px;">
+        <h3 style="font-size:14px; text-transform:uppercase; color:var(--muted); margin-bottom:16px;">Expertise Badges</h3>
+        <div style="display:flex; flex-wrap:wrap; gap:12px;">
+            {% for badge in user_profile.badges.all %}
+            <div style="background:var(--surface2); border:1px solid var(--border); padding:8px 12px; border-radius:var(--radius); display:flex; align-items:center; gap:8px;">
+                <span style="font-size:18px;">🏅</span>
+                <div>
+                    <div style="font-size:13px; font-weight:bold;">{{ badge.name }}</div>
+                    <div style="font-size:10px; color:var(--muted); text-transform:uppercase;">{{ badge.language }}</div>
+                </div>
+            </div>
+            {% empty %}
+            <p style="font-size:13px; color:var(--muted);">No badges earned yet.</p>
+            {% endfor %}
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/heatmap.js' %}"></script>
 {% endblock %}
