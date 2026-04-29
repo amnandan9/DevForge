@@ -41,6 +41,19 @@
         <span class="df-badge" style="color: var(--success); border-color: var(--success-muted); background: var(--success-muted);">{{ project.get_stage_display|upper }}</span>
     </div>
 
+    <div style="margin-bottom: 24px; padding-top: 24px; border-top: 1px solid var(--border-muted);">
+        <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 12px;">Reactions</div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            {% load snippet_extras %}
+            {% with reactions=project.reactions.all %}
+            <button class="proj-react" data-type="heart" style="background: var(--bg-deep); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; cursor: pointer; color: var(--text-muted);">❤️ <span class="count">{{ reactions|filter_type:'heart'|length }}</span></button>
+            <button class="proj-react" data-type="unicorn" style="background: var(--bg-deep); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; cursor: pointer; color: var(--text-muted);">🦄 <span class="count">{{ reactions|filter_type:'unicorn'|length }}</span></button>
+            <button class="proj-react" data-type="clap" style="background: var(--bg-deep); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; cursor: pointer; color: var(--text-muted);">🙌 <span class="count">{{ reactions|filter_type:'clap'|length }}</span></button>
+            <button class="proj-react" data-type="idea" style="background: var(--bg-deep); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; cursor: pointer; color: var(--text-muted);">💡 <span class="count">{{ reactions|filter_type:'idea'|length }}</span></button>
+            {% endwith %}
+        </div>
+    </div>
+
     {% if project.tags %}
     <div>
         <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 12px;">Tags</div>
@@ -146,6 +159,39 @@
                 .catch(err => console.error(err));
             });
         }
+
+        document.querySelectorAll('.proj-react').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const type = this.getAttribute('data-type');
+                fetch("{% url 'project_reaction_api' project.pk %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify({ type: type })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'added' || data.status === 'removed') {
+                        const countSpan = this.querySelector('.count');
+                        let currentCount = parseInt(countSpan.innerText);
+                        countSpan.innerText = data.status === 'added' ? currentCount + 1 : currentCount - 1;
+                        
+                        this.style.transform = 'scale(1.2)';
+                        setTimeout(() => this.style.transform = 'scale(1)', 200);
+                        
+                        if (data.status === 'added') {
+                            this.style.borderColor = 'var(--accent)';
+                            this.style.color = 'var(--accent)';
+                        } else {
+                            this.style.borderColor = 'var(--border)';
+                            this.style.color = 'var(--text-muted)';
+                        }
+                    }
+                });
+            });
+        });
     });
 </script>
 {% endblock %}

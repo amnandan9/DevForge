@@ -64,6 +64,9 @@
                 <span style="font-size: 18px; color: var(--text-muted);">▲</span>
                 <span class="vote-count" style="font-size: 18px; font-weight: 800; color: var(--text-bright);">{{ project.vote_count }}</span>
             </button>
+            {% if project.reaction_count > 0 %}
+            <div style="font-size: 11px; color: var(--accent); font-weight: 700; margin-top: 8px;">❤️ {{ project.reaction_count }}</div>
+            {% endif %}
         </div>
     </div>
     {% empty %}

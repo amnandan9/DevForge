@@ -47,8 +47,11 @@
                         <span class="df-tag">#{{ tag }}</span>
                         {% endfor %}
                     </div>
-                    <div style="font-size: 14px; font-weight: 700; color: #00D4AA;">
-                        ★ {{ snippet.avg_rating|default:"0.0"|floatformat:1 }}
+                    <div style="display: flex; gap: 12px; align-items: center; font-size: 13px; font-weight: 700;">
+                        <span style="color: #00D4AA;">★ {{ snippet.avg_rating|default:"0.0"|floatformat:1 }}</span>
+                        {% if snippet.reaction_count > 0 %}
+                        <span style="color: var(--accent); display: flex; align-items: center; gap: 4px;">❤️ {{ snippet.reaction_count }}</span>
+                        {% endif %}
                     </div>
                 </div>
             </div>

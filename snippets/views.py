@@ -49,8 +49,13 @@ def snippet_rate_api(request, pk):
         return JsonResponse({'status': 'rated', 'avg': round(avg_rating, 1)})
     return JsonResponse({'error': 'Invalid request'}, status=400)
 
+from django.db.models import Avg, Count
+
 def vault_grid_view(request):
-    snippets = Snippet.objects.annotate(avg_rating=Avg('ratings__stars')).order_by('-created_at')
+    snippets = Snippet.objects.annotate(
+        avg_rating=Avg('ratings__stars'),
+        reaction_count=Count('reactions')
+    ).order_by('-created_at')
     return render(request, 'snippets/grid.html', {'snippets': snippets})
 
 @login_required

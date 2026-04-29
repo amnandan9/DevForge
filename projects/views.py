@@ -46,12 +46,14 @@ def project_reaction_api(request, pk):
             return JsonResponse({'status': 'added', 'type': r_type, 'count': project.reactions.count()})
     return JsonResponse({'error': 'Invalid request'}, status=400)
 
+from django.db.models import Count
+
 def board_view(request):
-    projects = Project.objects.all().order_by('-trending_score')
+    projects = Project.objects.annotate(reaction_count=Count('reactions')).order_by('-trending_score')
     return render(request, 'projects/board.html', {'projects': projects, 'tab': 'all'})
 
 def collab_board_view(request):
-    projects = Project.objects.filter(looking_for_collab=True).order_by('-created_at')
+    projects = Project.objects.filter(looking_for_collab=True).annotate(reaction_count=Count('reactions')).order_by('-created_at')
     return render(request, 'projects/board.html', {'projects': projects, 'tab': 'collab'})
 
 @login_required
