@@ -1,6 +1,16 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import User, Badge, Announcement, Notification
+from .models import User, Badge, Announcement, Notification, FAQ, SiteReview
+
+@admin.register(FAQ)
+class FAQAdmin(admin.ModelAdmin):
+    list_display = ('question', 'order', 'created_at')
+    list_editable = ('order',)
+
+@admin.register(SiteReview)
+class SiteReviewAdmin(admin.ModelAdmin):
+    list_display = ('user', 'upvotes', 'created_at')
+    list_filter = ('created_at',)
 
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
