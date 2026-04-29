@@ -3,9 +3,9 @@
 {% block title %}Post Project - DevForge{% endblock %}
 
 {% block content %}
-<div style="max-width: 800px; margin: 0 auto; background: #fff; padding: 30px; border-radius: var(--radius-lg); border: 1px solid var(--border);">
-    <h2 style="font-family:'Space Mono',monospace; margin-bottom: 20px;">Showcase Your Project</h2>
-    <form method="post">
+<div class="df-card" style="max-width: 800px; margin: 0 auto; padding: 40px;">
+    <h2 style="font-size: 24px; font-weight: 800; color: var(--text-bright); margin-bottom: 32px;">Showcase Your Project</h2>
+    <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
         {{ form|crispy }}
         <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">

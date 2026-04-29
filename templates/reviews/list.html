@@ -1,39 +1,59 @@
 {% extends 'base.html' %}
 {% block title %}PeerReview - DevForge{% endblock %}
 
-{% block nav_tabs %}
-<a href="{% url 'review_list' %}" class="m-sidebar-item active">Open Submissions</a>
-<a href="{% url 'leaderboard' %}" class="m-sidebar-item">Leaderboard</a>
+{% block breadcrumbs %}
+<div style="font-size: 14px; font-weight: 500; color: var(--text-muted);">
+    Reviews / <span style="color: var(--text-bright);">Open Submissions</span>
+</div>
 {% endblock %}
 
 {% block content %}
-<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-    <h2 style="font-family:'Space Mono',monospace;">PeerReview</h2>
-    <a href="{% url 'new_submission' %}" class="m-btn m-btn-solid">Request Review</a>
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+    <h2 style="font-size: 20px; font-weight: 800; color: var(--text-bright);">Code Review Queue</h2>
+    <a href="{% url 'new_submission' %}" class="df-btn df-btn-primary">
+        <span>📋</span> Request Review
+    </a>
 </div>
 
-<div style="display:flex; flex-direction:column; gap:16px;">
+<div style="display:flex; flex-direction:column; gap:12px;">
     {% for sub in submissions %}
-    <div style="background:#fff; border:1px solid var(--border); border-radius:var(--radius-lg); display:flex; overflow:hidden;">
-        <div style="padding:20px; background:var(--surface2); width:100px; text-align:center; display:flex; flex-direction:column; justify-content:center; border-right:1px solid var(--border);">
-            <div style="font-size:24px; font-weight:bold; color:var(--accent);">{{ sub.reviews.count }}</div>
-            <div style="font-size:11px; color:var(--muted); text-transform:uppercase;">reviews</div>
+    <div class="df-card df-card-hover" style="padding: 0; display: flex; overflow: hidden;">
+        <div style="padding: 20px; background: var(--bg-surface-hover); width: 100px; text-align: center; display: flex; flex-direction: column; justify-content: center; border-right: 1px solid var(--border);">
+            <div style="font-size: 24px; font-weight: 800; color: var(--accent);">{{ sub.reviews.count }}</div>
+            <div style="font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">REVIEWS</div>
         </div>
-        <div style="padding:20px; flex:1;">
-            <div style="display:flex; justify-content:space-between;">
-                <a href="{% url 'submission_detail' sub.pk %}" style="font-size:16px; font-weight:bold; color:var(--ink);">{{ sub.title }}</a>
+        
+        <div style="padding: 20px; flex: 1; display: flex; flex-direction: column; justify-content: center;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                <a href="{% url 'submission_detail' sub.pk %}" style="font-size: 18px; font-weight: 700; color: var(--text-bright); text-decoration: none;">{{ sub.title }}</a>
                 {% if sub.bounty_points > 0 %}
-                <span style="background:var(--accent4); color:#fff; font-size:11px; font-weight:bold; padding:2px 8px; border-radius:12px;">+{{ sub.bounty_points }} Bounty</span>
+                <span class="df-badge" style="background: var(--warning-muted); color: var(--warning); border-color: var(--warning); font-weight: 800;">
+                    +{{ sub.bounty_points }} Bounty
+                </span>
                 {% endif %}
             </div>
-            <div style="margin-top:8px; font-size:13px; color:var(--muted);">
-                <span style="font-family:'Space Mono',monospace; background:var(--surface2); padding:2px 6px; border-radius:4px; margin-right:8px;">{{ sub.language }}</span>
-                by {{ sub.submitter.username }} · {{ sub.created_at|timesince }} ago
+            
+            <div style="display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text-muted);">
+                <span class="df-badge" style="font-family: var(--font-code); background: var(--accent-muted); color: var(--accent); border-color: transparent; font-size: 11px;">{{ sub.language }}</span>
+                <span>by <a href="{% url 'profile' sub.submitter.username %}" style="color: var(--text-main); font-weight: 600;">{{ sub.submitter.username }}</a></span>
+                <span>•</span>
+                <span>{{ sub.created_at|timesince }} ago</span>
+                {% if sub.status == 'open' %}
+                <span class="df-badge" style="background: var(--success-muted); color: var(--success); border-color: transparent; margin-left: auto;">Open</span>
+                {% else %}
+                <span class="df-badge" style="background: var(--border); color: var(--text-muted); border-color: transparent; margin-left: auto;">Closed</span>
+                {% endif %}
             </div>
         </div>
     </div>
     {% empty %}
-    <p>No open submissions. Be the first to ask for a code review!</p>
+    <div style="text-align: center; padding: 64px 32px;">
+        <div style="font-size: 48px; margin-bottom: 16px;">🔍</div>
+        <h3 style="font-size: 18px; color: var(--text-bright); margin-bottom: 8px;">No review requests found</h3>
+        <p style="color: var(--text-muted); margin-bottom: 24px;">Be the first to help the community by requesting a review.</p>
+        <a href="{% url 'new_submission' %}" class="df-btn df-btn-secondary">Request First Review</a>
+    </div>
     {% endfor %}
 </div>
 {% endblock %}
+

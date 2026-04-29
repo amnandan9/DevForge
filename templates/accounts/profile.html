@@ -3,107 +3,118 @@
 
 {% block title %}{{ user_profile.username }} - DevForge{% endblock %}
 
+{% block breadcrumbs %}
+<div style="font-size: 14px; font-weight: 500; color: var(--text-muted);">
+    Users / <span style="color: var(--text-bright);">@{{ user_profile.username }}</span>
+</div>
+{% endblock %}
+
 {% block content %}
-<div style="padding: 20px;">
-    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">
-        <div class="m-avatar" style="width:56px;height:56px;font-size:18px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;">
+<div style="margin-bottom: 32px;">
+    <!-- Profile Header -->
+    <div class="df-card" style="padding: 32px; display: flex; align-items: flex-start; gap: 32px;">
+        <div class="df-avatar" style="width: 120px; height: 120px; border-radius: var(--radius-md); font-size: 48px; display: flex; align-items: center; justify-content: center; color: white; background: linear-gradient(135deg, var(--accent), var(--success)); flex-shrink: 0;">
             {% if user_profile.avatar %}
-                <img src="{{ user_profile.avatar.url }}" style="width:100%;height:100%;border-radius:16px;object-fit:cover;">
+                <img src="{{ user_profile.avatar.url }}" style="width:100%; height:100%; border-radius: var(--radius-md); object-fit: cover;">
             {% else %}
                 {{ user_profile.username|first|upper }}
             {% endif %}
         </div>
+        
+        <div style="flex: 1;">
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 8px;">
+                <h1 style="font-size: 32px; font-weight: 800; color: var(--text-bright);">{{ user_profile.username }}</h1>
+                {% if user_profile == user %}
+                <a href="/accounts/settings/" class="df-btn df-btn-secondary" style="padding: 4px 12px; font-size: 12px;">Edit Profile</a>
+                {% endif %}
+            </div>
+            
+            <p style="font-size: 16px; color: var(--text-main); margin-bottom: 16px;">{{ user_profile.bio|default:"No bio available" }}</p>
+            
+            <div style="display: flex; align-items: center; gap: 20px; color: var(--text-muted); font-size: 14px;">
+                {% if user_profile.github_url %}
+                <a href="{{ user_profile.github_url }}" target="_blank" style="display: flex; align-items: center; gap: 6px; color: var(--text-muted);">
+                    <svg height="16" width="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+                    GitHub
+                </a>
+                {% endif %}
+                <span style="display: flex; align-items: center; gap: 6px;">
+                    📅 Joined {{ user_profile.date_joined|date:"M Y" }}
+                </span>
+            </div>
+        </div>
+        
+        <div style="text-align: right;">
+            <div style="font-size: 32px; font-weight: 800; color: var(--reputation);">{{ user_profile.reputation }}</div>
+            <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Reputation</div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px;">
+        <div class="df-card" style="text-align: center; padding: 16px;">
+            <div style="font-size: 24px; font-weight: 800; color: var(--accent); margin-bottom: 4px;">{{ user_profile.current_streak }}</div>
+            <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">STREAK</div>
+        </div>
+        <div class="df-card" style="text-align: center; padding: 16px;">
+            <div style="font-size: 24px; font-weight: 800; color: var(--success); margin-bottom: 4px;">{{ user_profile.logs.count }}</div>
+            <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">LOGS</div>
+        </div>
+        <div class="df-card" style="text-align: center; padding: 16px;">
+            <div style="font-size: 24px; font-weight: 800; color: var(--warning); margin-bottom: 4px;">{{ user_profile.projects.count }}</div>
+            <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">PROJECTS</div>
+        </div>
+        <div class="df-card" style="text-align: center; padding: 16px;">
+            <div style="font-size: 24px; font-weight: 800; color: var(--reputation); margin-bottom: 4px;">{{ user_profile.snippets.count }}</div>
+            <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">SNIPPETS</div>
+        </div>
+    </div>
+
+    <!-- Contribution Sections -->
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 32px;">
         <div>
-            <div style="font-family:'Space Mono',monospace;font-size:18px;font-weight:700;">{{ user_profile.username }}</div>
-            <div style="font-size:13px;color:var(--muted);">{{ user_profile.bio|default:"No bio available" }}</div>
-            {% if user_profile.github_url %}
-            <div style="font-size:13px; margin-top: 4px;">
-                <a href="{{ user_profile.github_url }}" target="_blank" style="color:var(--accent);">GitHub Profile</a>
+            <h2 style="font-size: 18px; font-weight: 700; color: var(--text-bright); margin-bottom: 16px;">Activity Heatmap</h2>
+            <div class="df-card" id="heatmap-container" data-username="{{ user_profile.username }}" style="min-height: 200px; display: flex; align-items: center; justify-content: center;">
+                <p style="color: var(--text-muted);">Loading activity graph...</p>
             </div>
-            {% endif %}
-        </div>
-        <div style="margin-left:auto;text-align:right;">
-            <div style="font-family:'Space Mono',monospace;font-size:28px;font-weight:700;color:var(--accent);">{{ user_profile.reputation }}</div>
-            <div style="font-size:11px;color:var(--muted);">reputation</div>
-        </div>
-    </div>
-
-    <div class="stats-row" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:var(--surface2);border-radius:var(--radius-lg);padding:16px;margin-bottom:16px;">
-        <div class="stat-card" style="text-align:center;">
-            <div class="stat-val" style="font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:var(--accent);">{{ user_profile.current_streak }}</div>
-            <div class="stat-lbl" style="font-size:11px;color:var(--muted);">day streak</div>
-        </div>
-        <div class="stat-card" style="text-align:center;">
-            <div class="stat-val" style="font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:var(--accent);">{{ user_profile.longest_streak }}</div>
-            <div class="stat-lbl" style="font-size:11px;color:var(--muted);">longest streak</div>
-        </div>
-        <div class="stat-card" style="text-align:center;">
-            <div class="stat-val" style="font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:var(--accent);">{{ user_profile.logs.count|default:"0" }}</div>
-            <div class="stat-lbl" style="font-size:11px;color:var(--muted);">total logs</div>
-        </div>
-        <div class="stat-card" style="text-align:center;">
-            <div class="stat-val" style="font-family:'Space Mono',monospace;font-size:18px;font-weight:700;color:var(--accent);">{{ user_profile.projects.count|default:"0" }}</div>
-            <div class="stat-lbl" style="font-size:11px;color:var(--muted);">projects</div>
-        </div>
-    </div>
-    
-    <div style="background:#fff; border-radius:var(--radius-lg); border:1px solid var(--border); padding:24px; margin-bottom:20px;">
-        <h3 style="font-size:14px; text-transform:uppercase; color:var(--muted); margin-bottom:16px;">Top Contributions</h3>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:16px;">
-            {% if top_snippet %}
-            <div style="padding:16px; border:1px solid var(--border); border-radius:var(--radius);">
-                <div style="font-size:11px; color:var(--accent); text-transform:uppercase; font-weight:bold; margin-bottom:8px;">Top Snippet</div>
-                <a href="{% url 'snippet_detail' top_snippet.pk %}" style="font-weight:bold; color:var(--ink); display:block; margin-bottom:4px;">{{ top_snippet.title }}</a>
-                <div style="font-size:12px; color:var(--muted);">★ {{ top_snippet.avg_rating|default:"0.0"|floatformat:1 }}</div>
-            </div>
-            {% endif %}
             
-            {% if top_review %}
-            <div style="padding:16px; border:1px solid var(--border); border-radius:var(--radius);">
-                <div style="font-size:11px; color:var(--accent2); text-transform:uppercase; font-weight:bold; margin-bottom:8px;">Top Review</div>
-                <a href="{% url 'submission_detail' top_review.submission.pk %}" style="font-weight:bold; color:var(--ink); display:block; margin-bottom:4px;">Review on {{ top_review.submission.title }}</a>
-                <div style="font-size:12px; color:var(--muted);">Score: {{ top_review.vote_score }}</div>
-            </div>
-            {% endif %}
-            
-            {% if top_project %}
-            <div style="padding:16px; border:1px solid var(--border); border-radius:var(--radius);">
-                <div style="font-size:11px; color:var(--accent3); text-transform:uppercase; font-weight:bold; margin-bottom:8px;">Top Project</div>
-                <a href="{% url 'project_detail' top_project.pk %}" style="font-weight:bold; color:var(--ink); display:block; margin-bottom:4px;">{{ top_project.title }}</a>
-                <div style="font-size:12px; color:var(--muted);">Trending: {{ top_project.trending_score|floatformat:1 }}</div>
-            </div>
-            {% endif %}
-        </div>
-    </div>
-
-    <div style="background:#fff; border-radius:var(--radius-lg); border:1px solid var(--border); padding:24px; margin-bottom:20px;">
-        <h3 style="font-size:14px; text-transform:uppercase; color:var(--muted); margin-bottom:16px;">Mood Distribution</h3>
-        <div style="max-width:400px; margin:0 auto;">
-            <canvas id="moodChart"></canvas>
-        </div>
-    </div>
-
-    <div style="background:#fff; border-radius:var(--radius-lg); border:1px solid var(--border); padding:24px; margin-bottom:20px;">
-        <h3 style="font-size:14px; text-transform:uppercase; color:var(--muted); margin-bottom:16px;">Activity Heatmap</h3>
-        <div id="heatmap-container" data-username="{{ user_profile.username }}">
-            <p style="font-size:13px; color:var(--muted);">Loading heatmap...</p>
-        </div>
-    </div>
-    
-    <div style="background:#fff; border-radius:var(--radius-lg); border:1px solid var(--border); padding:24px;">
-        <h3 style="font-size:14px; text-transform:uppercase; color:var(--muted); margin-bottom:16px;">Expertise Badges</h3>
-        <div style="display:flex; flex-wrap:wrap; gap:12px;">
-            {% for badge in user_profile.badges.all %}
-            <div style="background:var(--surface2); border:1px solid var(--border); padding:8px 12px; border-radius:var(--radius); display:flex; align-items:center; gap:8px;">
-                <span style="font-size:18px;">🏅</span>
-                <div>
-                    <div style="font-size:13px; font-weight:bold;">{{ badge.name }}</div>
-                    <div style="font-size:10px; color:var(--muted); text-transform:uppercase;">{{ badge.language }}</div>
+            <h2 style="font-size: 18px; font-weight: 700; color: var(--text-bright); margin: 32px 0 16px;">Top Contributions</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                {% if top_snippet %}
+                <div class="df-card df-card-hover" style="padding: 20px;">
+                    <div class="df-badge" style="margin-bottom: 12px; color: var(--accent);">SNIPPET</div>
+                    <a href="{% url 'snippet_detail' top_snippet.pk %}" style="font-size: 16px; font-weight: 700; color: var(--text-bright); display: block; margin-bottom: 8px;">{{ top_snippet.title }}</a>
+                    <div style="font-size: 13px; color: var(--text-muted);">★ {{ top_snippet.avg_rating|default:"0.0"|floatformat:1 }} • {{ top_snippet.language }}</div>
                 </div>
+                {% endif %}
+                
+                {% if top_project %}
+                <div class="df-card df-card-hover" style="padding: 20px;">
+                    <div class="df-badge" style="margin-bottom: 12px; color: var(--warning);">PROJECT</div>
+                    <a href="{% url 'project_detail' top_project.pk %}" style="font-size: 16px; font-weight: 700; color: var(--text-bright); display: block; margin-bottom: 8px;">{{ top_project.title }}</a>
+                    <div style="font-size: 13px; color: var(--text-muted);">Trending Score: {{ top_project.trending_score|floatformat:1 }}</div>
+                </div>
+                {% endif %}
             </div>
-            {% empty %}
-            <p style="font-size:13px; color:var(--muted);">No badges earned yet.</p>
-            {% endfor %}
+        </div>
+        
+        <div>
+            <h2 style="font-size: 18px; font-weight: 700; color: var(--text-bright); margin-bottom: 16px;">Mood</h2>
+            <div class="df-card">
+                <canvas id="moodChart" style="max-height: 200px;"></canvas>
+            </div>
+            
+            <h2 style="font-size: 18px; font-weight: 700; color: var(--text-bright); margin: 32px 0 16px;">Badges</h2>
+            <div class="df-card" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                {% for badge in user_profile.badges.all %}
+                <div class="df-badge" style="padding: 6px 12px; display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 16px;">🏅</span>
+                    <span>{{ badge.name }}</span>
+                </div>
+                {% empty %}
+                <p style="font-size: 13px; color: var(--text-muted);">No badges earned yet.</p>
+                {% endfor %}
+            </div>
         </div>
     </div>
 </div>
@@ -122,29 +133,33 @@
         const counts = moodData.map(m => m.count);
         
         new Chart(ctx, {
-            type: 'bar',
+            type: 'doughnut',
             data: {
                 labels: labels,
                 datasets: [{
-                    label: 'Mood Frequency',
                     data: counts,
-                    backgroundColor: 'rgba(91, 79, 232, 0.6)',
-                    borderColor: 'var(--accent)',
-                    borderWidth: 1,
-                    borderRadius: 4
+                    backgroundColor: [
+                        '#58A6FF', '#3FB950', '#D29922', '#F85149', '#8B949E'
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 4
                 }]
             },
             options: {
                 responsive: true,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: { stepSize: 1 }
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#8B949E',
+                            font: { size: 11 },
+                            usePointStyle: true,
+                            padding: 15
+                        }
                     }
                 },
-                plugins: {
-                    legend: { display: false }
-                }
+                cutout: '70%'
             }
         });
     });

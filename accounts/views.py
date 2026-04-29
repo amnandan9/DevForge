@@ -2,11 +2,12 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from .forms import CustomUserCreationForm
-from .models import User
+from .models import User, Notification
 from snippets.models import Snippet
 from reviews.models import Review
 from projects.models import Project
 from django.db.models import Avg
+from django.contrib import messages
 import json
 
 def signup_view(request):
@@ -40,3 +41,27 @@ def profile_view(request, username):
         'top_project': top_project,
         'mood_data': mood_data
     })
+
+@login_required
+def notifications_view(request):
+    notifications = request.user.notifications.all()[:50]
+    return render(request, 'accounts/notifications.html', {'notifications': notifications})
+
+@login_required
+def mark_notifications_read(request):
+    request.user.notifications.filter(is_read=False).update(is_read=True)
+    return redirect('notifications')
+
+@login_required
+def settings_view(request):
+    if request.method == 'POST':
+        # Simple update for now
+        request.user.bio = request.POST.get('bio', '')
+        request.user.github_url = request.POST.get('github_url', '')
+        if 'avatar' in request.FILES:
+            request.user.avatar = request.FILES['avatar']
+        request.user.save()
+        messages.success(request, "Profile updated successfully.")
+        return redirect('settings')
+    return render(request, 'accounts/settings.html')
+

@@ -18,3 +18,29 @@ class Badge(models.Model):
     
     class Meta:
         unique_together = ('user', 'name')
+
+class Announcement(models.Model):
+    title = models.CharField(max_length=200)
+    body = models.TextField()
+    is_active = models.BooleanField(default=True)
+    announcement_type = models.CharField(
+        choices=[('info','Info'),('warning','Warning'),('success','Success')],
+        max_length=20, default='info'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return self.title
+
+class Notification(models.Model):
+    recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
+    actor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    verb = models.CharField(max_length=100)  # e.g., "upvoted your project"
+    target_url = models.CharField(max_length=300, blank=True)
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+

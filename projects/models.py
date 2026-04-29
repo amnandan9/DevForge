@@ -11,6 +11,7 @@ class Project(models.Model):
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='projects')
     title = models.CharField(max_length=200)
     description = models.TextField()
+    thumbnail = models.ImageField(upload_to='project_thumbnails/', blank=True, null=True)
     stage = models.CharField(max_length=20, choices=STAGE_CHOICES, default='prototype')
     demo_link = models.URLField(blank=True)
     repo_link = models.URLField(blank=True)

@@ -1,10 +1,35 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
 from .models import Submission, Review, Vote
 from .forms import SubmissionForm, ReviewForm
 from django.db.models import Sum
 from django.utils import timezone
 from datetime import timedelta
+import json
+
+@login_required
+def review_vote_api(request, pk):
+    if request.method == 'POST':
+        review = get_object_or_404(Review, pk=pk)
+        try:
+            data = json.loads(request.body)
+            is_upvote = data.get('is_upvote', True)
+        except:
+            is_upvote = True
+            
+        vote, created = Vote.objects.get_or_create(user=request.user, review=review, defaults={'is_upvote': is_upvote})
+        
+        if not created:
+            # If changing vote
+            if vote.is_upvote != is_upvote:
+                vote.is_upvote = is_upvote
+                vote.save()
+                return JsonResponse({'status': 'voted', 'score': review.vote_score})
+            return JsonResponse({'status': 'already_voted', 'score': review.vote_score})
+        
+        return JsonResponse({'status': 'voted', 'score': review.vote_score})
+    return JsonResponse({'error': 'Invalid request'}, status=400)
 
 def submission_list_view(request):
     submissions = Submission.objects.all().order_by('-created_at')

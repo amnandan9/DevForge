@@ -1,52 +1,77 @@
 {% extends 'base.html' %}
-{% block title %}Feed - DevForge{% endblock %}
+{% block title %}DevLog Feed - DevForge{% endblock %}
 
-{% block nav_tabs %}
-<a href="{% url 'feed' %}" class="m-sidebar-item active">Latest Logs</a>
+{% block breadcrumbs %}
+<div style="font-size: 14px; font-weight: 500; color: var(--text-muted);">
+    Feed / <span style="color: var(--text-bright);">Latest Logs</span>
+</div>
 {% endblock %}
 
 {% block content %}
-<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-    <h2 style="font-family:'Space Mono',monospace;">DevLog Feed</h2>
-    <a href="{% url 'new_log' %}" class="m-btn m-btn-solid">📝 Log Activity</a>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <h2 style="font-size: 20px; font-weight: 800; color: var(--text-bright);">Developer Activity</h2>
+    <a href="{% url 'new_log' %}" class="df-btn df-btn-primary">
+        <span>📝</span> New Log
+    </a>
 </div>
 
-<div style="display:flex; flex-direction:column; gap:12px;">
+<div style="display: flex; flex-direction: column; gap: 16px;">
     {% for log in logs %}
-    <div class="m-feed-item">
-        <div class="m-avatar">
-            {% if log.user.avatar %}<img src="{{ log.user.avatar.url }}">{% else %}{{ log.user.username|first|upper }}{% endif %}
-        </div>
-        <div style="flex:1;">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                <div>
-                    <a href="{% url 'profile' log.user.username %}" class="m-feed-title" style="text-decoration:none;">{{ log.user.username }}</a>
-                    <div class="m-feed-meta">{{ log.created_at|date:"M d" }} · {{ log.mood|title }} · {{ log.hours }}h</div>
-                </div>
-                <div style="display:flex; gap:8px;">
-                    {% for tag in log.tags.split %}
-                    <span class="m-tag m-tag-py">#{{ tag }}</span>
-                    {% endfor %}
-                </div>
+    <div class="df-card df-card-hover" style="padding: 24px;">
+        <div style="display: flex; gap: 16px;">
+            <div class="df-avatar" style="width: 40px; height: 40px; font-size: 14px; font-weight: 700; color: white; background: linear-gradient(135deg, var(--accent), var(--success)); flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+                {% if log.user.avatar %}
+                    <img src="{{ log.user.avatar.url }}" style="width: 100%; height: 100%; border-radius: inherit; object-fit: cover;">
+                {% else %}
+                    {{ log.user.username|first|upper }}
+                {% endif %}
             </div>
-            <p style="font-size:14px; color:#3A3A5C; margin:12px 0; white-space:pre-wrap;">{{ log.content }}</p>
             
-            <div style="display:flex; gap:16px; align-items:center;">
-                <button style="background:transparent; border:none; cursor:pointer; font-size:14px; color:var(--muted); display:flex; align-items:center; gap:4px;">
-                    ❤️ <span>0</span>
-                </button>
-                <button style="background:transparent; border:none; cursor:pointer; font-size:14px; color:var(--muted); display:flex; align-items:center; gap:4px;">
-                    🦄 <span>0</span>
-                </button>
+            <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <a href="{% url 'profile' log.user.username %}" style="font-size: 15px; font-weight: 700; color: var(--text-bright); text-decoration: none;">{{ log.user.username }}</a>
+                            <span style="font-size: 12px; color: var(--text-muted);">•</span>
+                            <span style="font-size: 12px; color: var(--text-muted);">{{ log.created_at|date:"M d" }}</span>
+                        </div>
+                        <div style="margin-top: 4px; display: flex; align-items: center; gap: 12px;">
+                            <span class="df-badge" style="background: var(--accent-muted); color: var(--accent); border-color: transparent;">{{ log.mood|title }}</span>
+                            <span style="font-size: 13px; color: var(--text-muted);">🕒 {{ log.hours }}h logged</span>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 6px;">
+                        {% for tag in log.tags.split %}
+                        <span class="df-tag">#{{ tag }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <p style="font-size: 15px; color: var(--text-main); margin: 16px 0; line-height: 1.6; white-space: pre-wrap;">{{ log.content }}</p>
+                
+                <div style="display: flex; gap: 20px; align-items: center; padding-top: 16px; border-top: 1px solid var(--border-muted);">
+                    <button style="background:transparent; border:none; cursor:pointer; font-size:14px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+                        <span>❤️</span> <span>0</span>
+                    </button>
+                    <button style="background:transparent; border:none; cursor:pointer; font-size:14px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+                        <span>🦄</span> <span>0</span>
+                    </button>
+                    <button style="background:transparent; border:none; cursor:pointer; font-size:14px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+                        <span>🙌</span> <span>0</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
     {% empty %}
-    <div class="m-empty">
-        <span class="m-empty-icon">📅</span>
-        <p>No activity logs found. Start logging your progress today!</p>
-        <a href="{% url 'new_log' %}" class="m-btn m-btn-ghost" style="margin-top:16px; display:inline-block;">Create First Log</a>
+    <div style="text-align: center; padding: 64px 32px;">
+        <div style="font-size: 48px; margin-bottom: 16px;">📅</div>
+        <h3 style="font-size: 18px; color: var(--text-bright); margin-bottom: 8px;">No activity logs yet</h3>
+        <p style="color: var(--text-muted); margin-bottom: 24px;">Start tracking your development journey today.</p>
+        <a href="{% url 'new_log' %}" class="df-btn df-btn-secondary">Create First Log</a>
     </div>
     {% endfor %}
 </div>
 {% endblock %}
+

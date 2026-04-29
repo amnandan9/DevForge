@@ -1,41 +1,109 @@
 {% extends 'base.html' %}
 {% block title %}{{ snippet.title }} - DevForge{% endblock %}
 
-{% block content %}
-<div style="background:#fff; border-radius:var(--radius-lg); border:1px solid var(--border); overflow:hidden;">
-    <div style="padding:20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:flex-start;">
-        <div>
-            <h2 style="font-family:'Space Mono',monospace; margin-bottom:4px;">{{ snippet.title }}</h2>
-            <div style="font-size:13px; color:var(--muted);">
-                by <a href="{% url 'profile' snippet.user.username %}" style="color:var(--accent);">{{ snippet.user.username }}</a>
-                {% if snippet.forked_from %}
-                · forked from <a href="{% url 'snippet_detail' snippet.forked_from.pk %}" style="color:var(--accent);">{{ snippet.forked_from.title }}</a>
-                {% endif %}
-                · ★ {{ avg_rating }}
-            </div>
-        </div>
-        <div style="display:flex; gap:10px;">
-            <a href="{% url 'fork_snippet' snippet.pk %}" class="m-btn m-btn-ghost">🍴 Fork</a>
-        </div>
-    </div>
-    
-    {% if snippet.description %}
-    <div style="padding:20px; border-bottom:1px solid var(--border); font-size:14px;">
-        {{ snippet.description }}
-    </div>
-    {% endif %}
-    
-    <div style="background:var(--code-bg); position:relative;">
-        <div style="position:absolute; top:12px; right:12px; display:flex; gap:8px;">
-            <select style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:4px; padding:4px 8px; font-size:12px;">
-                <option value="latest">Latest Version</option>
-                {% for version in versions %}
-                <option value="{{ version.pk }}">v{{ version.version_number }} ({{ version.created_at|date:"M d" }})</option>
-                {% endfor %}
-            </select>
-            <span style="background:rgba(255,255,255,0.1); color:#fff; border-radius:4px; padding:4px 8px; font-size:12px; font-family:'Space Mono',monospace;">{{ snippet.language }}</span>
-        </div>
-        <pre style="margin:0; padding:40px 20px 20px 20px;"><code class="language-{{ snippet.language }}">{{ snippet.code }}</code></pre>
-    </div>
+{% block breadcrumbs %}
+<div style="font-size: 14px; font-weight: 500; color: var(--text-muted);">
+    Vault / <a href="{% url 'vault_grid' %}" style="color: var(--text-muted);">Snippets</a> / <span style="color: var(--text-bright);">{{ snippet.title }}</span>
 </div>
 {% endblock %}
+
+{% block right_panel %}
+<!-- Snippet Metadata & Actions -->
+<div class="df-card">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+        <div class="df-avatar" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: white; background: linear-gradient(135deg, var(--accent), var(--success));">
+            {% if snippet.user.avatar %}<img src="{{ snippet.user.avatar.url }}" class="df-avatar" style="width:100%; height:100%;">{% else %}{{ snippet.user.username|first|upper }}{% endif %}
+        </div>
+        <div>
+            <div style="font-size: 14px; font-weight: 700; color: var(--text-bright);">{{ snippet.user.username }}</div>
+            <div style="font-size: 12px; color: var(--text-muted);">Posted on {{ snippet.created_at|date:"M d, Y" }}</div>
+        </div>
+    </div>
+    
+    <div style="margin-bottom: 24px;">
+        <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">Language</div>
+        <span class="df-badge" style="color: var(--accent); border-color: var(--accent-muted);">{{ snippet.language|upper }}</span>
+    </div>
+
+    {% if snippet.tags %}
+    <div style="margin-bottom: 24px;">
+        <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">Tags</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            {% for tag in snippet.tags.split %}
+            <span class="df-tag">#{{ tag }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+        <a href="{% url 'fork_snippet' snippet.pk %}" class="df-btn df-btn-secondary" style="width: 100%;">
+            <span>🍴</span> Fork Snippet
+        </a>
+        <button class="df-btn df-btn-secondary" style="width: 100%;" onclick="copyCode()">
+            <span>📋</span> Copy Code
+        </button>
+    </div>
+</div>
+
+{% if versions %}
+<div class="df-card">
+    <h3 style="font-size: 14px; color: var(--text-bright); margin-bottom: 16px;">Version History</h3>
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div style="padding: 8px; background: var(--accent-muted); border: 1px solid var(--accent); border-radius: 4px; font-size: 13px; color: var(--text-bright);">
+            Latest Version (current)
+        </div>
+        {% for version in versions %}
+        <div style="padding: 8px; background: var(--bg-surface-hover); border: 1px solid var(--border); border-radius: 4px; font-size: 13px; color: var(--text-muted);">
+            v{{ version.version_number }} • {{ version.created_at|date:"M d" }}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 32px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+        <div>
+            <h1 style="font-size: 28px; font-weight: 800; color: var(--text-bright); margin-bottom: 8px;">{{ snippet.title }}</h1>
+            {% if snippet.forked_from %}
+            <div style="font-size: 14px; color: var(--text-muted);">
+                Forked from <a href="{% url 'snippet_detail' snippet.forked_from.pk %}" style="color: var(--accent);">{{ snippet.forked_from.title }}</a>
+            </div>
+            {% endif %}
+        </div>
+        <div style="text-align: right;">
+            <div style="font-size: 20px; font-weight: 800; color: var(--warning);">★ {{ avg_rating }}</div>
+            <div style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Average Rating</div>
+        </div>
+    </div>
+
+    {% if snippet.description %}
+    <div class="df-card" style="background: transparent; padding: 0; border: none; margin-bottom: 24px;">
+        <p style="font-size: 15px; color: var(--text-main); line-height: 1.6;">{{ snippet.description }}</p>
+    </div>
+    {% endif %}
+
+    <div style="border-radius: 8px; border: 1px solid var(--border); overflow: hidden;">
+        <div style="background: var(--bg-surface-hover); padding: 8px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+            <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); font-family: var(--font-code);">{{ snippet.title|slugify }}.{{ snippet.language }}</div>
+            <div style="display: flex; gap: 8px;">
+                <span style="font-size: 12px; color: var(--text-muted);">{{ snippet.code|linecounts }} lines</span>
+            </div>
+        </div>
+        <pre style="margin: 0;"><code class="language-{{ snippet.language }}" id="snippetCode" style="padding: 24px; font-size: 14px; line-height: 1.5; border: none;">{{ snippet.code }}</code></pre>
+    </div>
+</div>
+
+<script>
+    function copyCode() {
+        const code = document.getElementById('snippetCode').innerText;
+        navigator.clipboard.writeText(code).then(() => {
+            alert('Code copied to clipboard!');
+        });
+    }
+</script>
+{% endblock %}
+

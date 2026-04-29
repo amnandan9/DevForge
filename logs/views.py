@@ -3,13 +3,29 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from .models import DevLog
 from .forms import DevLogForm
+from snippets.models import Snippet
+from projects.models import Project
 from django.utils import timezone
 from datetime import timedelta
-from django.db.models import Sum
+from django.db.models import Sum, Avg
+
+def home_view(request):
+    recent_logs = DevLog.objects.select_related('user').order_by('-created_at')[:5]
+    top_snippets = Snippet.objects.annotate(avg_rating=Avg('ratings__stars')).order_by('-avg_rating', '-created_at')[:5]
+    trending_projects = Project.objects.order_by('-trending_score', '-created_at')[:5]
+    total_logs = DevLog.objects.count()
+    
+    return render(request, 'home.html', {
+        'recent_logs': recent_logs,
+        'top_snippets': top_snippets,
+        'trending_projects': trending_projects,
+        'total_logs': total_logs
+    })
 
 def feed_view(request):
     logs = DevLog.objects.select_related('user').order_by('-created_at')
     return render(request, 'logs/feed.html', {'logs': logs})
+
 
 @login_required
 def new_log_view(request):

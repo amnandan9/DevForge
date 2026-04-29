@@ -2,16 +2,55 @@
 {% load crispy_forms_tags %}
 {% block title %}New Log - DevForge{% endblock %}
 
-{% block content %}
-<div style="max-width: 600px; margin: 0 auto; background: #fff; padding: 30px; border-radius: var(--radius-lg); border: 1px solid var(--border);">
-    <h2 style="font-family:'Space Mono',monospace; margin-bottom: 20px;">Log Today's Activity</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ form|crispy }}
-        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
-            <a href="{% url 'feed' %}" class="m-btn m-btn-ghost">Cancel</a>
-            <button type="submit" class="m-btn m-btn-solid">Post Log</button>
-        </div>
-    </form>
+{% block right_panel %}{% endblock %}
+
+{% block breadcrumbs %}
+<div style="font-size: 14px; font-weight: 500; color: var(--text-muted);">
+    Feed / <span style="color: var(--text-bright);">New Log</span>
 </div>
 {% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <div class="df-card" style="padding: 40px;">
+        <h2 style="font-size: 24px; font-weight: 800; color: var(--text-bright); margin-bottom: 24px;">Log Today's Activity</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-4">
+                {{ form|crispy }}
+            </div>
+            
+            <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:32px; padding-top: 24px; border-top: 1px solid var(--border);">
+                <a href="{% url 'feed' %}" class="df-btn df-btn-secondary">Cancel</a>
+                <button type="submit" class="df-btn df-btn-primary" style="padding-left: 24px; padding-right: 24px;">
+                    Post Log
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* Custom override for crispy forms in dark mode */
+    .asteriskField { display: none; }
+    label { color: var(--text-muted) !important; font-size: 13px !important; font-weight: 600 !important; margin-bottom: 8px !important; display: block; }
+    textarea.textarea, input.textinput, input.numberinput, select.select { 
+        background: var(--bg-deep) !important; 
+        border: 1px solid var(--border) !important; 
+        color: var(--text-main) !important; 
+        border-radius: 6px !important;
+        padding: 12px !important;
+        font-size: 14px !important;
+        width: 100% !important;
+    }
+    textarea.textarea { min-height: 200px; font-family: var(--font-main); line-height: 1.6; }
+    input:focus, textarea:focus, select:focus {
+        border-color: var(--accent) !important;
+        outline: none !important;
+        box-shadow: 0 0 0 3px var(--accent-muted) !important;
+    }
+    .help-block { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+</style>
+{% endblock %}
+

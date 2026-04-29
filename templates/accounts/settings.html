@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Settings - DevForge{% endblock %}
+
+{% block breadcrumbs %}
+<div style="font-size: 14px; font-weight: 500; color: var(--text-muted);">
+    User / <span style="color: var(--text-bright);">Settings</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <h2 style="font-size: 24px; font-weight: 800; color: var(--text-bright); margin-bottom: 24px;">Account Settings</h2>
+    
+    <div class="df-card" style="padding: 40px;">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div style="margin-bottom: 32px; display: flex; align-items: center; gap: 24px;">
+                <div class="df-avatar" style="width: 80px; height: 80px; font-size: 32px; color: white; background: var(--accent);">
+                    {% if user.avatar %}<img src="{{ user.avatar.url }}" style="width:100%; height:100%; border-radius:inherit;">{% else %}{{ user.username|first|upper }}{% endif %}
+                </div>
+                <div>
+                    <div style="font-size: 14px; font-weight: 700; color: var(--text-bright); margin-bottom: 8px;">Profile Picture</div>
+                    <input type="file" name="avatar" class="df-btn df-btn-secondary" style="font-size: 12px;">
+                </div>
+            </div>
+
+            <div style="margin-bottom: 24px;">
+                <label style="color: var(--text-muted); font-size: 13px; font-weight: 600; margin-bottom: 8px; display: block;">Bio</label>
+                <textarea name="bio" class="df-input" style="min-height: 100px; width: 100%; padding: 12px; background: var(--bg-deep); border: 1px solid var(--border); border-radius: 6px; color: var(--text-main);">{{ user.bio }}</textarea>
+                <p style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">Briefly describe yourself.</p>
+            </div>
+
+            <div style="margin-bottom: 32px;">
+                <label style="color: var(--text-muted); font-size: 13px; font-weight: 600; margin-bottom: 8px; display: block;">GitHub URL</label>
+                <input type="url" name="github_url" class="df-input" value="{{ user.github_url }}" style="width: 100%; padding: 12px; background: var(--bg-deep); border: 1px solid var(--border); border-radius: 6px; color: var(--text-main);">
+            </div>
+
+            <div style="padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end;">
+                <button type="submit" class="df-btn df-btn-primary" style="padding: 10px 32px;">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .df-input {
+        transition: all 0.2s ease;
+    }
+    .df-input:focus {
+        border-color: var(--accent) !important;
+        outline: none !important;
+        box-shadow: 0 0 0 4px var(--accent-muted) !important;
+    }
+</style>
+{% endblock %}
