@@ -142,7 +142,7 @@ def leaderboard_view(request):
     week_ago = timezone.now() - timedelta(days=7)
     top = (Review.objects
            .filter(created_at__gte=week_ago)
-           .values('reviewer__username', 'reviewer__id')
+           .values('reviewer__username', 'reviewer__id', 'reviewer__avatar')
            .annotate(weekly_pts=Sum('vote_score'))
            .order_by('-weekly_pts')[:10])
     return render(request, 'reviews/leaderboard.html', {'top': top})
