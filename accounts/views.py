@@ -3,6 +3,10 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from .forms import CustomUserCreationForm
 from .models import User
+from snippets.models import Snippet
+from reviews.models import Review
+from projects.models import Project
+from django.db.models import Avg
 
 def signup_view(request):
     if request.method == 'POST':
@@ -17,4 +21,20 @@ def signup_view(request):
 
 def profile_view(request, username):
     user_profile = get_object_or_404(User, username=username)
-    return render(request, 'accounts/profile.html', {'user_profile': user_profile})
+    
+    # Top items
+    top_snippet = Snippet.objects.filter(user=user_profile).annotate(avg_rating=Avg('ratings__stars')).order_by('-avg_rating', '-created_at').first()
+    top_review = Review.objects.filter(reviewer=user_profile).order_by('-vote_score', '-created_at').first()
+    top_project = Project.objects.filter(owner=user_profile).order_by('-trending_score', '-created_at').first()
+    
+    # Mood data for Chart.js
+    from django.db.models import Count
+    mood_data = list(user_profile.logs.values('mood').annotate(count=Count('mood')))
+    
+    return render(request, 'accounts/profile.html', {
+        'user_profile': user_profile,
+        'top_snippet': top_snippet,
+        'top_review': top_review,
+        'top_project': top_project,
+        'mood_data': mood_data
+    })

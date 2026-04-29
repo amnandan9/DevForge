@@ -47,6 +47,42 @@
     </div>
     
     <div style="background:#fff; border-radius:var(--radius-lg); border:1px solid var(--border); padding:24px; margin-bottom:20px;">
+        <h3 style="font-size:14px; text-transform:uppercase; color:var(--muted); margin-bottom:16px;">Top Contributions</h3>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:16px;">
+            {% if top_snippet %}
+            <div style="padding:16px; border:1px solid var(--border); border-radius:var(--radius);">
+                <div style="font-size:11px; color:var(--accent); text-transform:uppercase; font-weight:bold; margin-bottom:8px;">Top Snippet</div>
+                <a href="{% url 'snippet_detail' top_snippet.pk %}" style="font-weight:bold; color:var(--ink); display:block; margin-bottom:4px;">{{ top_snippet.title }}</a>
+                <div style="font-size:12px; color:var(--muted);">★ {{ top_snippet.avg_rating|default:"0.0"|floatformat:1 }}</div>
+            </div>
+            {% endif %}
+            
+            {% if top_review %}
+            <div style="padding:16px; border:1px solid var(--border); border-radius:var(--radius);">
+                <div style="font-size:11px; color:var(--accent2); text-transform:uppercase; font-weight:bold; margin-bottom:8px;">Top Review</div>
+                <a href="{% url 'submission_detail' top_review.submission.pk %}" style="font-weight:bold; color:var(--ink); display:block; margin-bottom:4px;">Review on {{ top_review.submission.title }}</a>
+                <div style="font-size:12px; color:var(--muted);">Score: {{ top_review.vote_score }}</div>
+            </div>
+            {% endif %}
+            
+            {% if top_project %}
+            <div style="padding:16px; border:1px solid var(--border); border-radius:var(--radius);">
+                <div style="font-size:11px; color:var(--accent3); text-transform:uppercase; font-weight:bold; margin-bottom:8px;">Top Project</div>
+                <a href="{% url 'project_detail' top_project.pk %}" style="font-weight:bold; color:var(--ink); display:block; margin-bottom:4px;">{{ top_project.title }}</a>
+                <div style="font-size:12px; color:var(--muted);">Trending: {{ top_project.trending_score|floatformat:1 }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="background:#fff; border-radius:var(--radius-lg); border:1px solid var(--border); padding:24px; margin-bottom:20px;">
+        <h3 style="font-size:14px; text-transform:uppercase; color:var(--muted); margin-bottom:16px;">Mood Distribution</h3>
+        <div style="max-width:400px; margin:0 auto;">
+            <canvas id="moodChart"></canvas>
+        </div>
+    </div>
+
+    <div style="background:#fff; border-radius:var(--radius-lg); border:1px solid var(--border); padding:24px; margin-bottom:20px;">
         <h3 style="font-size:14px; text-transform:uppercase; color:var(--muted); margin-bottom:16px;">Activity Heatmap</h3>
         <div id="heatmap-container" data-username="{{ user_profile.username }}">
             <p style="font-size:13px; color:var(--muted);">Loading heatmap...</p>
@@ -73,5 +109,43 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="{% static 'js/heatmap.js' %}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('moodChart');
+        if (!ctx) return;
+        
+        const moodData = {{ mood_data|safe }};
+        const labels = moodData.map(m => m.mood.charAt(0).toUpperCase() + m.mood.slice(1));
+        const counts = moodData.map(m => m.count);
+        
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Mood Frequency',
+                    data: counts,
+                    backgroundColor: 'rgba(91, 79, 232, 0.6)',
+                    borderColor: 'var(--accent)',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    });
+</script>
 {% endblock %}
