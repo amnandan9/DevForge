@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
-from .models import Submission, Review, Vote
+from .models import Submission, Review, Vote, SubmissionVote
 from .forms import SubmissionForm, ReviewForm
 from django.db.models import Sum
 from django.utils import timezone
@@ -18,21 +18,83 @@ def review_vote_api(request, pk):
         except:
             is_upvote = True
             
-        vote, created = Vote.objects.get_or_create(user=request.user, review=review, defaults={'is_upvote': is_upvote})
-        
-        if not created:
-            # If changing vote
-            if vote.is_upvote != is_upvote:
+        vote_qs = Vote.objects.filter(user=request.user, review=review)
+        if vote_qs.exists():
+            vote = vote_qs.first()
+            if vote.is_upvote == is_upvote:
+                # Toggle off
+                vote.delete()
+                score_change = -1 if is_upvote else 1
+                review.vote_score += score_change
+                review.save(update_fields=['vote_score'])
+                return JsonResponse({'status': 'unvoted', 'score': review.vote_score})
+            else:
+                # Change vote
                 vote.is_upvote = is_upvote
                 vote.save()
+                score_change = 2 if is_upvote else -2
+                review.vote_score += score_change
+                review.save(update_fields=['vote_score'])
                 return JsonResponse({'status': 'voted', 'score': review.vote_score})
-            return JsonResponse({'status': 'already_voted', 'score': review.vote_score})
-        
-        return JsonResponse({'status': 'voted', 'score': review.vote_score})
+        else:
+            # New vote
+            Vote.objects.create(user=request.user, review=review, is_upvote=is_upvote)
+            score_change = 1 if is_upvote else -1
+            review.vote_score += score_change
+            review.save(update_fields=['vote_score'])
+            return JsonResponse({'status': 'voted', 'score': review.vote_score})
     return JsonResponse({'error': 'Invalid request'}, status=400)
 
+@login_required
+def submission_vote_api(request, pk):
+    if request.method == 'POST':
+        submission = get_object_or_404(Submission, pk=pk)
+        vote_qs = SubmissionVote.objects.filter(user=request.user, submission=submission)
+        if vote_qs.exists():
+            vote_qs.delete()
+            return JsonResponse({'status': 'unvoted', 'count': submission.votes.count()})
+        else:
+            SubmissionVote.objects.create(user=request.user, submission=submission)
+            return JsonResponse({'status': 'voted', 'count': submission.votes.count()})
+    return JsonResponse({'error': 'Invalid request'}, status=400)
+
+from accounts.models import Notification
+
+@login_required
+def approve_review_view(request, pk):
+    review = get_object_or_404(Review, pk=pk)
+    submission = review.submission
+    
+    if submission.submitter != request.user:
+        return redirect('submission_detail', pk=submission.pk)
+        
+    if submission.status == 'resolved':
+        return redirect('submission_detail', pk=submission.pk)
+
+    reviewer = review.reviewer
+    reviewer.reputation += submission.bounty_points
+    reviewer.save()
+    
+    review.is_approved = True
+    review.save()
+    
+    submission.status = 'resolved'
+    submission.save()
+    
+    Notification.objects.create(
+        recipient=reviewer,
+        actor=request.user,
+        verb=f"approved your review for '{submission.title}' and awarded {submission.bounty_points} Rep",
+        target_url=f"/review/{submission.pk}/"
+    )
+    
+    return redirect('submission_detail', pk=submission.pk)
+
 def submission_list_view(request):
-    submissions = Submission.objects.all().order_by('-created_at')
+    if request.user.is_authenticated and request.user.is_superuser:
+        submissions = Submission.objects.all().order_by('-created_at')
+    else:
+        submissions = Submission.objects.filter(status='open').order_by('-created_at')
     return render(request, 'reviews/list.html', {'submissions': submissions})
 
 @login_required

@@ -12,10 +12,10 @@
 {% block content %}
 <div style="margin-bottom: 32px;">
     <!-- Profile Header -->
-    <div class="df-card" style="padding: 32px; display: flex; align-items: flex-start; gap: 32px;">
-        <div class="df-avatar" style="width: 120px; height: 120px; border-radius: var(--radius-md); font-size: 48px; display: flex; align-items: center; justify-content: center; color: white; background: linear-gradient(135deg, var(--accent), var(--success)); flex-shrink: 0;">
+    <div class="df-card" style="padding: 32px; display: flex; align-items: center; gap: 32px;">
+        <div class="df-avatar" style="width: 100px; height: 100px; border-radius: var(--radius-md); font-size: 40px; display: flex; align-items: center; justify-content: center; color: white; background: linear-gradient(135deg, var(--accent), var(--success)); flex-shrink: 0; overflow: hidden;">
             {% if user_profile.avatar %}
-                <img src="{{ user_profile.avatar.url }}" style="width:100%; height:100%; border-radius: var(--radius-md); object-fit: cover;">
+                <img src="{{ user_profile.avatar.url }}" style="width:100%; height:100%; object-fit: cover;">
             {% else %}
                 {{ user_profile.username|first|upper }}
             {% endif %}
@@ -23,30 +23,30 @@
         
         <div style="flex: 1;">
             <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 8px;">
-                <h1 style="font-size: 32px; font-weight: 800; color: var(--text-bright);">{{ user_profile.username }}</h1>
+                <h1 style="font-size: 28px; font-weight: 800; color: var(--text-bright);">{{ user_profile.username }}</h1>
                 {% if user_profile == user %}
-                <a href="/accounts/settings/" class="df-btn df-btn-secondary" style="padding: 4px 12px; font-size: 12px;">Edit Profile</a>
+                <a href="/accounts/settings/" class="df-btn df-btn-secondary" style="padding: 4px 12px; font-size: 12px; border-radius: 20px;">Edit Profile</a>
                 {% endif %}
             </div>
             
-            <p style="font-size: 16px; color: var(--text-main); margin-bottom: 16px;">{{ user_profile.bio|default:"No bio available" }}</p>
+            <p style="font-size: 15px; color: var(--text-main); margin-bottom: 12px; max-width: 500px;">{{ user_profile.bio|default:"No bio available" }}</p>
             
-            <div style="display: flex; align-items: center; gap: 20px; color: var(--text-muted); font-size: 14px;">
+            <div style="display: flex; align-items: center; gap: 20px; color: var(--text-muted); font-size: 13px;">
                 {% if user_profile.github_url %}
-                <a href="{{ user_profile.github_url }}" target="_blank" style="display: flex; align-items: center; gap: 6px; color: var(--text-muted);">
-                    <svg height="16" width="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+                <a href="{{ user_profile.github_url }}" target="_blank" style="display: flex; align-items: center; gap: 6px; color: var(--accent);">
+                    <svg height="14" width="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
                     GitHub
                 </a>
                 {% endif %}
                 <span style="display: flex; align-items: center; gap: 6px;">
-                    📅 Joined {{ user_profile.date_joined|date:"M Y" }}
+                    <span>📅</span> Joined {{ user_profile.date_joined|date:"M Y" }}
                 </span>
             </div>
         </div>
         
-        <div style="text-align: right;">
-            <div style="font-size: 32px; font-weight: 800; color: var(--reputation);">{{ user_profile.reputation }}</div>
-            <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Reputation</div>
+        <div style="text-align: right; background: var(--bg-surface-hover); padding: 16px 24px; border-radius: var(--radius-md); border: 1px solid var(--border);">
+            <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 4px;">Balance / Rep</div>
+            <div style="font-family: var(--font-code); font-size: 28px; font-weight: 700; color: var(--reputation);">+{{ user_profile.reputation }}</div>
         </div>
     </div>
 
@@ -105,14 +105,19 @@
             </div>
             
             <h2 style="font-size: 18px; font-weight: 700; color: var(--text-bright); margin: 32px 0 16px;">Badges</h2>
-            <div class="df-card" style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <div class="df-card" style="display: flex; flex-wrap: wrap; gap: 12px;">
                 {% for badge in user_profile.badges.all %}
-                <div class="df-badge" style="padding: 6px 12px; display: flex; align-items: center; gap: 8px;">
-                    <span style="font-size: 16px;">🏅</span>
-                    <span>{{ badge.name }}</span>
+                <div style="padding: 10px 16px; background: var(--bg-deep); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; display: flex; align-items: center; gap: 12px; transition: transform 0.2s, border-color 0.2s; cursor: default;" onmouseover="this.style.borderColor='var(--accent)'; this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)'; this.style.transform='none'">
+                    <div style="font-size: 20px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));">
+                        {% if '1K' in badge.name %}💎{% elif 'Helpful' in badge.name %}🤝{% elif 'Legend' in badge.name %}👑{% else %}🏅{% endif %}
+                    </div>
+                    <div>
+                        <div style="font-size: 13px; font-weight: 800; color: var(--text-bright); line-height: 1.2;">{{ badge.name }}</div>
+                        <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px;">{{ badge.language }} Badge</div>
+                    </div>
                 </div>
                 {% empty %}
-                <p style="font-size: 13px; color: var(--text-muted);">No badges earned yet.</p>
+                <p style="font-size: 13px; color: var(--text-muted); padding: 12px;">No badges earned yet.</p>
                 {% endfor %}
             </div>
         </div>
@@ -139,10 +144,10 @@
                 datasets: [{
                     data: counts,
                     backgroundColor: [
-                        '#58A6FF', '#3FB950', '#D29922', '#F85149', '#8B949E'
+                        '#9b59b6', '#3FB950', '#D29922', '#F85149', '#8B949E'
                     ],
                     borderWidth: 0,
-                    hoverOffset: 4
+                    hoverOffset: 10
                 }]
             },
             options: {

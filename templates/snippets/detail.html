@@ -9,7 +9,7 @@
 
 {% block right_panel %}
 <!-- Snippet Metadata & Actions -->
-<div class="df-card">
+<div class="df-card" style="background: #1A1A2E; border-color: rgba(255,255,255,0.05); border-radius: 16px;">
     <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
         <div class="df-avatar" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: white; background: linear-gradient(135deg, var(--accent), var(--success));">
             {% if snippet.user.avatar %}<img src="{{ snippet.user.avatar.url }}" class="df-avatar" style="width:100%; height:100%;">{% else %}{{ snippet.user.username|first|upper }}{% endif %}
@@ -47,7 +47,7 @@
 </div>
 
 {% if versions %}
-<div class="df-card">
+<div class="df-card" style="background: #1A1A2E; border-color: rgba(255,255,255,0.05); border-radius: 16px;">
     <h3 style="font-size: 14px; color: var(--text-bright); margin-bottom: 16px;">Version History</h3>
     <div style="display: flex; flex-direction: column; gap: 8px;">
         <div style="padding: 8px; background: var(--accent-muted); border: 1px solid var(--accent); border-radius: 4px; font-size: 13px; color: var(--text-bright);">
@@ -75,8 +75,11 @@
             {% endif %}
         </div>
         <div style="text-align: right;">
-            <div style="font-size: 20px; font-weight: 800; color: var(--warning);">★ {{ avg_rating }}</div>
-            <div style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Average Rating</div>
+            <div id="stars-display" style="font-size: 20px; font-weight: 800; color: #00D4AA; cursor: pointer;">
+                <span onclick="rateSnippet(1)">★</span><span onclick="rateSnippet(2)">★</span><span onclick="rateSnippet(3)">★</span><span onclick="rateSnippet(4)">★</span><span onclick="rateSnippet(5)">★</span>
+            </div>
+            <div style="font-size: 14px; font-weight: 800; color: #00D4AA; margin-top: 4px;" id="avg-rating-text">★ {{ avg_rating }}</div>
+            <div style="font-size: 11px; font-weight: 600; color: #7070A0; text-transform: uppercase;">Average Rating</div>
         </div>
     </div>
 
@@ -86,18 +89,39 @@
     </div>
     {% endif %}
 
-    <div style="border-radius: 8px; border: 1px solid var(--border); overflow: hidden;">
-        <div style="background: var(--bg-surface-hover); padding: 8px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
-            <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); font-family: var(--font-code);">{{ snippet.title|slugify }}.{{ snippet.language }}</div>
+    <div style="border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden; background: #000000; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+        <div style="background: #1A1A2E; padding: 12px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center;">
+            <div style="font-size: 12px; font-weight: 700; color: #A0A0C0; font-family: var(--font-code);">{{ snippet.title|slugify }}.{{ snippet.language }}</div>
             <div style="display: flex; gap: 8px;">
-                <span style="font-size: 12px; color: var(--text-muted);">{{ snippet.code|linecounts }} lines</span>
+                <span style="font-size: 12px; color: #7070A0;">{{ snippet.line_count }} lines</span>
             </div>
         </div>
-        <pre style="margin: 0;"><code class="language-{{ snippet.language }}" id="snippetCode" style="padding: 24px; font-size: 14px; line-height: 1.5; border: none;">{{ snippet.code }}</code></pre>
+        <pre style="margin: 0;"><code class="language-{{ snippet.language }}" id="snippetCode" style="padding: 32px; font-size: 15px; line-height: 1.7; border: none; color: #A8FFD8; background: transparent;">{{ snippet.code }}</code></pre>
     </div>
 </div>
 
 <script>
+    function rateSnippet(stars) {
+        fetch("{% url 'snippet_rate' snippet.pk %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({ stars: stars })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'rated') {
+                document.getElementById('avg-rating-text').innerText = '★ ' + data.avg;
+                // Subtle animation
+                const starsDisp = document.getElementById('stars-display');
+                starsDisp.style.transform = 'scale(1.2)';
+                setTimeout(() => starsDisp.style.transform = 'scale(1)', 200);
+            }
+        });
+    }
+
     function copyCode() {
         const code = document.getElementById('snippetCode').innerText;
         navigator.clipboard.writeText(code).then(() => {

@@ -43,8 +43,8 @@
 
             <div style="display: flex; align-items: center; gap: 16px; font-size: 13px; color: var(--text-muted);">
                 <div style="display: flex; align-items: center; gap: 6px;">
-                    <div class="df-avatar" style="width: 20px; height: 20px; font-size: 10px; color: white; background: var(--accent);">
-                        {{ project.owner.username|first|upper }}
+                    <div class="df-avatar" style="width: 20px; height: 20px; font-size: 10px; color: white; background: linear-gradient(135deg, var(--accent), var(--success)); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                        {% if project.owner.avatar %}<img src="{{ project.owner.avatar.url }}" style="width:100%; height:100%; object-fit: cover;">{% else %}{{ project.owner.username|first|upper }}{% endif %}
                     </div>
                     <span style="font-weight: 600; color: var(--text-main);">{{ project.owner.username }}</span>
                 </div>
@@ -60,9 +60,9 @@
 
         <!-- Vote Section -->
         <div style="width: 100px; border-left: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg-surface-hover);">
-            <button style="background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 8px 16px; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+            <button class="project-vote-btn" data-project-id="{{ project.pk }}" style="background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 8px 16px; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: all 0.2s;">
                 <span style="font-size: 18px; color: var(--text-muted);">▲</span>
-                <span style="font-size: 18px; font-weight: 800; color: var(--text-bright);">{{ project.vote_count }}</span>
+                <span class="vote-count" style="font-size: 18px; font-weight: 800; color: var(--text-bright);">{{ project.vote_count }}</span>
             </button>
         </div>
     </div>
@@ -75,5 +75,33 @@
     </div>
     {% endfor %}
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.project-vote-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const projectId = this.getAttribute('data-project-id');
+        const countElem = this.querySelector('.vote-count');
+        
+        fetch(`/board/${projectId}/vote/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'voted' || data.status === 'unvoted') {
+                countElem.innerText = data.count;
+                this.style.borderColor = data.status === 'voted' ? 'var(--accent)' : 'var(--border)';
+                this.style.transform = 'scale(1.1)';
+                setTimeout(() => this.style.transform = 'scale(1)', 200);
+            }
+        });
+    });
+});
+</script>
 {% endblock %}
 

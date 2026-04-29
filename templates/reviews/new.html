@@ -1,20 +1,35 @@
 {% extends 'base.html' %}
 {% load crispy_forms_tags %}
 {% block title %}Request Code Review - DevForge{% endblock %}
+{% block breadcrumbs %}
+<div style="font-size: 14px; font-weight: 500; color: var(--text-muted);">
+    Reviews / <span style="color: var(--text-bright);">Request Peer Review</span>
+</div>
+{% endblock %}
 
 {% block content %}
-<div style="max-width: 800px; margin: 0 auto; background: #fff; padding: 30px; border-radius: var(--radius-lg); border: 1px solid var(--border);">
-    <h2 style="font-family:'Space Mono',monospace; margin-bottom: 20px;">Request Peer Review</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ form|crispy }}
-        <div style="font-size:12px; color:var(--muted); margin-bottom:20px;">
-            Your current reputation: <strong>{{ user.reputation }}</strong>
-        </div>
-        <div style="display:flex; justify-content:flex-end; gap:10px;">
-            <a href="{% url 'review_list' %}" class="m-btn m-btn-ghost">Cancel</a>
-            <button type="submit" class="m-btn m-btn-solid">Submit Code</button>
-        </div>
-    </form>
+<div class="df-form-container">
+    <div class="df-card" style="padding: 40px;">
+        <h2 style="font-size: 24px; font-weight: 800; color: var(--text-bright); margin-bottom: 24px;">Request Peer Review</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-4">
+                {{ form|crispy }}
+            </div>
+            
+            <div style="background: var(--bg-deep); padding: 16px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 32px; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 13px; color: var(--text-muted);">Your Current Reputation</span>
+                <span style="font-size: 16px; font-weight: 700; color: var(--reputation);">{{ user.reputation }} Rep</span>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:12px; padding-top: 24px; border-top: 1px solid var(--border);">
+                <a href="{% url 'review_list' %}" class="df-btn df-btn-secondary">Cancel</a>
+                <button type="submit" class="df-btn df-btn-primary" style="padding-left: 32px; padding-right: 32px;">
+                    Post for Review
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
 {% endblock %}

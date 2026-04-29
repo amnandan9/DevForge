@@ -1,8 +1,34 @@
 from django.shortcuts import render, redirect, get_object_or_404
+import json
 from django.contrib.auth.decorators import login_required
-from .models import Snippet, SnippetVersion
+from .models import Snippet, SnippetVersion, SnippetRating
 from .forms import SnippetForm
 from django.db.models import Avg
+from django.http import JsonResponse
+
+@login_required
+def snippet_rate_api(request, pk):
+    if request.method == 'POST':
+        snippet = get_object_or_404(Snippet, pk=pk)
+        try:
+            data = json.loads(request.body)
+            stars = int(data.get('stars', 5))
+        except:
+            stars = 5
+            
+        rating, created = SnippetRating.objects.update_or_create(
+            user=request.user, snippet=snippet, 
+            defaults={'stars': stars}
+        )
+        
+        # Update reputation for the author
+        if created:
+            snippet.user.reputation += 2
+            snippet.user.save(update_fields=['reputation'])
+
+        avg_rating = snippet.ratings.aggregate(Avg('stars'))['stars__avg'] or 0
+        return JsonResponse({'status': 'rated', 'avg': round(avg_rating, 1)})
+    return JsonResponse({'error': 'Invalid request'}, status=400)
 
 def vault_grid_view(request):
     snippets = Snippet.objects.annotate(avg_rating=Avg('ratings__stars')).order_by('-created_at')

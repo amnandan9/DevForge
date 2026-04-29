@@ -45,7 +45,12 @@
 
 {% block content %}
 <div style="margin-bottom: 32px;">
-    <h1 style="font-size: 28px; font-weight: 800; color: var(--text-bright); margin-bottom: 24px;">{{ submission.title }}</h1>
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;">
+        <h1 style="font-size: 28px; font-weight: 800; color: var(--text-bright); margin: 0;">{{ submission.title }}</h1>
+        <button id="submission-vote-btn" class="df-btn df-btn-secondary" style="gap: 8px; border-radius: 20px;">
+            <span id="sub-vote-icon">▲</span> <span id="sub-vote-count">{{ submission.votes.count }}</span>
+        </button>
+    </div>
     
     <div style="border-radius: 8px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 40px;">
         <div style="background: var(--bg-surface-hover); padding: 8px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
@@ -93,12 +98,20 @@
                     <pre style="margin: 0;"><code class="language-{{ submission.language }}" style="padding: 16px; font-size: 13px;">{{ review.suggested_code }}</code></pre>
                 </div>
                 {% endif %}
+
+                {% if user == submission.submitter and submission.status == 'open' and not review.is_approved %}
+                <div style="margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px; display: flex; justify-content: flex-end;">
+                    <a href="{% url 'approve_review' review.pk %}" class="df-btn df-btn-primary" style="padding: 6px 16px; font-size: 13px;">
+                        ✅ Approve & Award Bounty
+                    </a>
+                </div>
+                {% endif %}
             </div>
         </div>
         {% endfor %}
     </div>
 
-    {% if user.is_authenticated and user != submission.submitter %}
+    {% if user.is_authenticated and user != submission.submitter and submission.status == 'open' %}
     <div class="df-card" style="padding: 32px;">
         <h3 style="font-size: 20px; font-weight: 800; color: var(--text-bright); margin-bottom: 24px;">Submit your review</h3>
         <form method="post">
@@ -115,36 +128,11 @@
     {% endif %}
 </div>
 
-<style>
-    .vote-btn {
-        background: transparent;
-        border: none;
-        color: var(--text-muted);
-        font-size: 20px;
-        cursor: pointer;
-        transition: color 0.2s;
-    }
-    .vote-btn:hover { color: var(--accent); }
-    
-    /* Custom override for crispy forms */
-    .asteriskField { display: none; }
-    label { color: var(--text-muted) !important; font-size: 13px !important; font-weight: 600 !important; margin-bottom: 8px !important; display: block; }
-    textarea.textarea { 
-        background: var(--bg-deep) !important; 
-        border: 1px solid var(--border) !important; 
-        color: var(--text-main) !important; 
-        border-radius: 6px !important;
-        padding: 12px !important;
-        font-size: 14px !important;
-        width: 100% !important;
-        min-height: 150px;
-    }
-    .checkboxinput { margin-right: 8px; }
-</style>
+{% endblock %}
 <script>
 document.addEventListener("DOMContentLoaded", function() {
     function handleVote(reviewId, isUpvote) {
-        fetch(`/review/${reviewId}/vote/`, {
+        fetch(`/review/review-item/${reviewId}/vote/`, {
             method: 'POST',
             headers: {
                 'X-CSRFToken': '{{ csrf_token }}',
@@ -154,7 +142,7 @@ document.addEventListener("DOMContentLoaded", function() {
         })
         .then(res => res.json())
         .then(data => {
-            if(data.status === 'voted' || data.status === 'already_voted') {
+            if(data.status === 'voted' || data.status === 'unvoted') {
                 const scoreElem = document.querySelector(`.review-vote-score[data-review-id="${reviewId}"]`);
                 if(scoreElem) {
                     scoreElem.innerText = data.score;
@@ -168,6 +156,24 @@ document.addEventListener("DOMContentLoaded", function() {
             }
         })
         .catch(err => console.error(err));
+    }
+
+    const subVoteBtn = document.getElementById('submission-vote-btn');
+    if (subVoteBtn) {
+        subVoteBtn.addEventListener('click', () => {
+            fetch("{% url 'submission_vote' submission.pk %}", {
+                method: 'POST',
+                headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'voted' || data.status === 'unvoted') {
+                    document.getElementById('sub-vote-count').innerText = data.count;
+                    subVoteBtn.classList.toggle('df-btn-primary', data.status === 'voted');
+                    subVoteBtn.classList.toggle('df-btn-secondary', data.status === 'unvoted');
+                }
+            });
+        });
     }
 
     document.querySelectorAll('.upvote-review').forEach(btn => {

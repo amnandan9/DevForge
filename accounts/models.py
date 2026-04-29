@@ -9,6 +9,10 @@ class User(AbstractUser):
     avatar         = models.ImageField(upload_to='avatars/', blank=True)
     bio            = models.TextField(blank=True)
     github_url     = models.URLField(blank=True)
+    
+    @property
+    def unread_notifications_count(self):
+        return self.notifications.filter(is_read=False).count()
 
 class Badge(models.Model):
     user       = models.ForeignKey(User, on_delete=models.CASCADE, related_name='badges')

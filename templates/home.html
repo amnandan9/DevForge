@@ -9,17 +9,26 @@
 
 {% block content %}
 <!-- Hero / Stats -->
-<div class="df-card" style="padding: 40px; margin-bottom: 32px; background: linear-gradient(135deg, var(--bg-deep), var(--bg-surface)); border-color: var(--accent-muted);">
-    <div style="display: flex; justify-content: space-between; align-items: center;">
+<div class="df-card" style="padding: 60px 40px; margin-bottom: 40px; background: radial-gradient(circle at top right, var(--accent-muted), transparent), linear-gradient(135deg, var(--bg-deep), var(--bg-surface)); border-color: var(--accent-muted); position: relative; overflow: hidden;">
+    <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: var(--accent); opacity: 0.05; filter: blur(80px); border-radius: 50%;"></div>
+    <div style="display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1;">
         <div>
-            <h1 style="font-size: 32px; font-weight: 800; color: var(--text-bright); margin-bottom: 12px;">Welcome to DevForge</h1>
-            <p style="font-size: 16px; color: var(--text-muted); max-width: 600px;">
-                The central hub for developers to log daily progress, share snippets, review code, and build amazing projects together.
+            <h1 style="font-size: 40px; font-weight: 800; color: var(--text-bright); margin-bottom: 16px; letter-spacing: -0.02em;">Forge Your Future <span style="color: var(--accent);">Code.</span></h1>
+            <p style="font-size: 18px; color: var(--text-muted); max-width: 600px; line-height: 1.6;">
+                DevForge is the ultimate collaborative space for modern developers. 
+                Log your journey, share your best code, and build the next big thing with the community.
             </p>
+            <div style="margin-top: 32px; display: flex; gap: 16px;">
+                <a href="{% url 'new_log' %}" class="df-btn df-btn-primary" style="padding: 12px 28px;">Start Your Log</a>
+                <a href="{% url 'vault_grid' %}" class="df-btn df-btn-secondary" style="padding: 12px 28px;">Explore Snippets</a>
+            </div>
         </div>
-        <div style="text-align: right;">
-            <div style="font-size: 24px; font-weight: 800; color: var(--accent);">{{ total_logs }}+</div>
-            <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Community Logs</div>
+        <div style="text-align: right; background: rgba(255,255,255,0.03); padding: 24px; border-radius: var(--radius-md); border: 1px solid var(--border-muted);">
+            <div style="font-size: 32px; font-weight: 800; color: var(--accent);">{{ total_logs }}+</div>
+            <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em;">Global Logs</div>
+            <div style="margin-top: 16px; height: 1px; background: var(--border-muted);"></div>
+            <div style="margin-top: 16px; font-size: 24px; font-weight: 800; color: var(--success);">{{ trending_projects.count }}+</div>
+            <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em;">Live Projects</div>
         </div>
     </div>
 </div>

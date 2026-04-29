@@ -13,10 +13,12 @@ class Project(models.Model):
     description = models.TextField()
     thumbnail = models.ImageField(upload_to='project_thumbnails/', blank=True, null=True)
     stage = models.CharField(max_length=20, choices=STAGE_CHOICES, default='prototype')
+    visibility = models.CharField(max_length=20, choices=[('public', 'Public'), ('private', 'Private')], default='public')
     demo_link = models.URLField(blank=True)
     repo_link = models.URLField(blank=True)
     tags = models.CharField(max_length=200, help_text="Comma separated tags")
     looking_for_collab = models.BooleanField(default=False)
+    collab_bounty = models.IntegerField(default=0) # Bounty offered for successful collab
     vote_count = models.IntegerField(default=0)
     view_count = models.IntegerField(default=0)
     trending_score = models.FloatField(default=0.0)
@@ -43,4 +45,5 @@ class CollabRequest(models.Model):
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='collab_requests')
     message = models.TextField()
     status = models.CharField(max_length=20, choices=STATUS, default='pending')
+    bounty_offered = models.IntegerField(default=0) # Specific bounty for this contributor
     sent_at = models.DateTimeField(auto_now_add=True)

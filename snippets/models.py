@@ -12,7 +12,10 @@ class Snippet(models.Model):
     forked_from = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL, related_name='forks')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    
+    @property
+    def line_count(self):
+        return len(self.code.splitlines()) if self.code else 0
+
     def __str__(self):
         return self.title
 

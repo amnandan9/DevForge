@@ -1,17 +1,124 @@
 {% extends 'base.html' %}
-{% load crispy_forms_tags %}
 {% block title %}Post Project - DevForge{% endblock %}
 
 {% block content %}
-<div class="df-card" style="max-width: 800px; margin: 0 auto; padding: 40px;">
-    <h2 style="font-size: 24px; font-weight: 800; color: var(--text-bright); margin-bottom: 32px;">Showcase Your Project</h2>
+<div style="max-width: 860px; margin: 0 auto; padding-bottom: 60px;">
+    
+    <div style="margin-bottom: 32px; border-bottom: 1px solid var(--border); padding-bottom: 24px;">
+        <h1 style="font-family: var(--font-code); font-size: 28px; font-weight: 700; color: var(--text-bright); margin-bottom: 8px;">Create a new Project</h1>
+        <p style="font-size: 15px; color: var(--text-muted);">A project contains your code, documentation, and allows the community to review, collaborate, and upvote your work.</p>
+    </div>
+
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
-        {{ form|crispy }}
-        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
-            <a href="{% url 'buildboard' %}" class="m-btn m-btn-ghost">Cancel</a>
-            <button type="submit" class="m-btn m-btn-solid">Post Project</button>
+        
+        <!-- Project Name & Description -->
+        <div style="display: flex; flex-direction: column; gap: 24px; margin-bottom: 32px;">
+            <div>
+                <label style="display: block; font-family: var(--font-code); font-size: 13px; font-weight: 700; color: var(--text-bright); margin-bottom: 8px;">Project Title *</label>
+                {{ form.title.errors }}
+                <input type="text" name="title" required class="df-input" style="width: 100%; max-width: 400px; font-size: 16px; padding: 10px 14px;" placeholder="e.g. InventoryPro, DevForge...">
+                <div style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">Great project names are short and memorable.</div>
+            </div>
+
+            <div>
+                <label style="display: block; font-family: var(--font-code); font-size: 13px; font-weight: 700; color: var(--text-bright); margin-bottom: 8px;">Description *</label>
+                {{ form.description.errors }}
+                <textarea name="description" required class="df-input" style="width: 100%; height: 100px; padding: 12px 14px; font-size: 14px; resize: vertical;" placeholder="Describe what your project does, who it is for, and the tech stack used..."></textarea>
+            </div>
+            
+            <div>
+                <label style="display: block; font-family: var(--font-code); font-size: 13px; font-weight: 700; color: var(--text-bright); margin-bottom: 8px;">Tags</label>
+                {{ form.tags.errors }}
+                <input type="text" name="tags" class="df-input" style="width: 100%; padding: 10px 14px; font-size: 14px;" placeholder="e.g. Django, React, Machine Learning (comma separated)">
+            </div>
         </div>
+
+        <hr style="border: 0; height: 1px; background: var(--border); margin: 32px 0;">
+
+        <!-- Visibility (Public / Private) -->
+        <div style="margin-bottom: 32px;">
+            <label style="display: block; font-family: var(--font-code); font-size: 13px; font-weight: 700; color: var(--text-bright); margin-bottom: 16px;">Visibility</label>
+            {{ form.visibility.errors }}
+            
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <label style="display: flex; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-surface-hover); cursor: pointer; align-items: flex-start;">
+                    <input type="radio" name="visibility" value="public" checked style="margin-top: 4px;">
+                    <div>
+                        <div style="font-weight: 700; color: var(--text-bright); display: flex; align-items: center; gap: 8px;">
+                            <svg height="16" width="16" fill="currentColor" style="color: var(--text-muted);"><path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Zm4.879-2.773 4.264 4.69-1.222-2.12-.008-.014-.52-.892-.045-.078-.059-.104-3.08-5.32c.57-.2 1.18-.31 1.801-.31L9.2 1.4a6.52 6.52 0 0 1 3.55 1.57l-1.07 1.07c-.6-.44-1.32-.71-2.08-.8V3.5a1.5 1.5 0 0 0-1.5 1.5v.69l4.5 4.5v1.81h-1.5v-1.5H8.5V11.5h-1v1.5H6v-1a1.5 1.5 0 0 1 1.5-1.5h.5V8.89l-2.09-3.62Z"></path></svg>
+                            Public
+                        </div>
+                        <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Anyone on the internet can see this project. You choose who can collaborate.</div>
+                    </div>
+                </label>
+                
+                <label style="display: flex; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-surface-hover); cursor: pointer; align-items: flex-start;">
+                    <input type="radio" name="visibility" value="private" style="margin-top: 4px;">
+                    <div>
+                        <div style="font-weight: 700; color: var(--text-bright); display: flex; align-items: center; gap: 8px;">
+                            <svg height="16" width="16" fill="currentColor" style="color: var(--text-muted);"><path d="M4 4v2h-.25A1.75 1.75 0 0 0 2 7.75v5.5c0 .966.784 1.75 1.75 1.75h8.5A1.75 1.75 0 0 0 14 13.25v-5.5A1.75 1.75 0 0 0 12.25 6H12V4a4 4 0 1 0-8 0Zm6.5 2V4a2.5 2.5 0 0 0-5 0v2h5ZM12 7.5h.25a.25.25 0 0 1 .25.25v5.5a.25.25 0 0 1-.25.25h-8.5a.25.25 0 0 1-.25-.25v-5.5a.25.25 0 0 1 .25-.25H12Z"></path></svg>
+                            Private
+                        </div>
+                        <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">You choose who can see and commit to this project.</div>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <hr style="border: 0; height: 1px; background: var(--border); margin: 32px 0;">
+
+        <!-- Links & Media -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px;">
+            <div>
+                <label style="display: block; font-family: var(--font-code); font-size: 13px; font-weight: 700; color: var(--text-bright); margin-bottom: 8px;">Project Thumbnail</label>
+                {{ form.thumbnail.errors }}
+                <div style="border: 1.5px dashed var(--border); border-radius: 8px; padding: 24px; text-align: center; background: var(--bg-surface-hover);">
+                    <div style="font-size: 24px; margin-bottom: 8px;">📸</div>
+                    <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">Upload a 16:9 cover image</div>
+                    <input type="file" name="thumbnail" accept="image/*" style="font-size: 12px;">
+                </div>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div>
+                    <label style="display: block; font-family: var(--font-code); font-size: 13px; font-weight: 700; color: var(--text-bright); margin-bottom: 8px;">Stage</label>
+                    {{ form.stage.errors }}
+                    <select name="stage" class="df-input" style="width: 100%; padding: 10px 14px; font-size: 14px;">
+                        <option value="idea">💡 Just an idea</option>
+                        <option value="prototype" selected>⚙️ Prototype / MVP</option>
+                        <option value="completed">🚀 Completed / Launched</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; font-family: var(--font-code); font-size: 13px; font-weight: 700; color: var(--text-bright); margin-bottom: 8px;">Repository URL (Optional)</label>
+                    {{ form.repo_link.errors }}
+                    <input type="url" name="repo_link" class="df-input" style="width: 100%; padding: 10px 14px; font-size: 14px;" placeholder="https://github.com/...">
+                </div>
+                <div>
+                    <label style="display: block; font-family: var(--font-code); font-size: 13px; font-weight: 700; color: var(--text-bright); margin-bottom: 8px;">Demo URL (Optional)</label>
+                    {{ form.demo_link.errors }}
+                    <input type="url" name="demo_link" class="df-input" style="width: 100%; padding: 10px 14px; font-size: 14px;" placeholder="https://...">
+                </div>
+            </div>
+        </div>
+
+        <hr style="border: 0; height: 1px; background: var(--border); margin: 32px 0;">
+
+        <!-- Collab -->
+        <div style="margin-bottom: 32px;">
+            <label style="display: flex; align-items: center; gap: 12px; cursor: pointer;">
+                <input type="checkbox" name="looking_for_collab" style="width: 18px; height: 18px;">
+                <div style="font-weight: 600; color: var(--text-bright);">I'm looking for collaborators</div>
+            </label>
+            <div style="font-size: 13px; color: var(--text-muted); margin-left: 30px; margin-top: 4px;">Enable this if you want others in the DevForge community to request to join your project.</div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border);">
+            <a href="{% url 'buildboard' %}" class="df-btn df-btn-secondary" style="padding: 10px 24px;">Cancel</a>
+            <button type="submit" class="df-btn df-btn-primary" style="padding: 10px 24px;">Create Project</button>
+        </div>
+
     </form>
 </div>
 {% endblock %}

@@ -35,8 +35,8 @@
                             <span style="font-size: 12px; color: var(--text-muted);">•</span>
                             <span style="font-size: 12px; color: var(--text-muted);">{{ log.created_at|date:"M d" }}</span>
                         </div>
-                        <div style="margin-top: 4px; display: flex; align-items: center; gap: 12px;">
-                            <span class="df-badge" style="background: var(--accent-muted); color: var(--accent); border-color: transparent;">{{ log.mood|title }}</span>
+                        <div style="margin-top: 8px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                            <span class="df-badge-mood">{{ log.mood|title }}</span>
                             <span style="font-size: 13px; color: var(--text-muted);">🕒 {{ log.hours }}h logged</span>
                         </div>
                     </div>
@@ -51,14 +51,12 @@
                 <p style="font-size: 15px; color: var(--text-main); margin: 16px 0; line-height: 1.6; white-space: pre-wrap;">{{ log.content }}</p>
                 
                 <div style="display: flex; gap: 20px; align-items: center; padding-top: 16px; border-top: 1px solid var(--border-muted);">
-                    <button style="background:transparent; border:none; cursor:pointer; font-size:14px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
-                        <span>❤️</span> <span>0</span>
+                    <button class="reaction-btn" data-log-id="{{ log.pk }}" data-type="heart" style="background:transparent; border:none; cursor:pointer; font-size:14px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+                        <span>❤️</span> <span class="count">{{ log.reactions.all|dictsort:"reaction_type"|dictsort:"reaction_type"|length }}</span>
                     </button>
-                    <button style="background:transparent; border:none; cursor:pointer; font-size:14px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
-                        <span>🦄</span> <span>0</span>
-                    </button>
-                    <button style="background:transparent; border:none; cursor:pointer; font-size:14px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
-                        <span>🙌</span> <span>0</span>
+                    <!-- Simplifying for now: using one reaction type to keep it clean, but logic supports multiple -->
+                    <button class="reaction-btn" data-log-id="{{ log.pk }}" data-type="unicorn" style="background:transparent; border:none; cursor:pointer; font-size:14px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+                        <span>🦄</span> <span class="count">0</span>
                     </button>
                 </div>
             </div>
@@ -73,5 +71,36 @@
     </div>
     {% endfor %}
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.reaction-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const logId = this.getAttribute('data-log-id');
+        const rType = this.getAttribute('data-type');
+        const countElem = this.querySelector('.count');
+        
+        fetch(`/feed/api/reaction/${logId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ type: rType })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'added') {
+                countElem.innerText = parseInt(countElem.innerText) + 1;
+                this.style.color = 'var(--accent)';
+            } else if (data.status === 'removed') {
+                countElem.innerText = Math.max(0, parseInt(countElem.innerText) - 1);
+                this.style.color = 'var(--text-muted)';
+            }
+        });
+    });
+});
+</script>
 {% endblock %}
 

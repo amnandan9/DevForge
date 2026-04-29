@@ -8,30 +8,83 @@
 {% endblock %}
 
 {% block content %}
-<h2 style="font-family:'Space Mono',monospace; margin-bottom: 20px;">Collaboration Requests</h2>
-
-<div style="display:flex; flex-direction:column; gap:16px;">
-    {% for req in requests %}
-    <div style="background:#fff; border:1px solid var(--border); border-radius:var(--radius-lg); padding:20px;">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
-            <div>
-                <strong style="font-size:16px;">{{ req.sender.username }}</strong> requested to join 
-                <a href="{% url 'project_detail' req.project.pk %}" style="color:var(--accent); font-weight:bold;">{{ req.project.title }}</a>
-            </div>
-            <span style="background:var(--surface2); padding:4px 8px; border-radius:4px; font-size:11px; font-weight:bold; text-transform:uppercase; color:var(--muted);">{{ req.status }}</span>
+<div style="max-width: 800px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <h2 style="font-size: 20px; font-weight: 800; color: var(--text-bright);">Collaboration Requests</h2>
+        <div style="display: flex; gap: 8px;">
+            <a href="{% url 'collab_board' %}" class="df-btn df-btn-secondary" style="font-size: 12px;">Back to Board</a>
         </div>
-        <div style="background:var(--surface); padding:16px; border-radius:8px; font-size:14px; margin-bottom:16px;">
-            "{{ req.message }}"
-        </div>
-        {% if req.status == 'pending' %}
-        <div style="display:flex; gap:10px;">
-            <button class="m-btn m-btn-solid" style="background:var(--accent2); color:var(--ink2);">Accept</button>
-            <button class="m-btn m-btn-ghost">Decline</button>
-        </div>
-        {% endif %}
     </div>
-    {% empty %}
-    <p>No collaboration requests yet.</p>
-    {% endfor %}
+
+    <div style="display:flex; flex-direction:column; gap:16px;">
+        {% for req in requests %}
+        <div class="df-card" id="request-{{ req.pk }}" style="padding: 24px; {% if req.status == 'pending' %}border-left: 4px solid var(--accent);{% endif %}">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div class="df-avatar" style="width: 40px; height: 40px; border-radius: 8px; flex-shrink: 0; overflow: hidden;">
+                        {% if req.sender.avatar %}
+                            <img src="{{ req.sender.avatar.url }}" style="width:100%; height:100%; object-fit: cover;">
+                        {% else %}
+                            <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; background: var(--accent); color: white; font-weight: 700;">
+                                {{ req.sender.username|first|upper }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <div style="font-size: 15px; font-weight: 700; color: var(--text-bright);">{{ req.sender.username }}</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">
+                            requested to join <a href="{% url 'project_detail' req.project.pk %}" style="color:var(--accent); font-weight: 600;">{{ req.project.title }}</a>
+                        </div>
+                    </div>
+                </div>
+                <span class="df-badge" id="status-badge-{{ req.pk }}">{{ req.status|upper }}</span>
+            </div>
+            
+            <div style="background: var(--bg-deep); padding: 16px; border-radius: 8px; font-size: 14px; margin-bottom: 20px; line-height: 1.6; border: 1px solid var(--border); color: var(--text-main);">
+                "{{ req.message }}"
+            </div>
+
+            {% if req.bounty_offered > 0 %}
+            <div style="margin-bottom: 20px; color: var(--reputation); font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                <span>💰</span> Contributor requests {{ req.bounty_offered }} Rep bounty
+            </div>
+            {% endif %}
+
+            {% if req.status == 'pending' %}
+            <div style="display: flex; gap: 12px;" id="actions-{{ req.pk }}">
+                <button onclick="respondRequest({{ req.pk }}, 'accepted')" class="df-btn df-btn-primary" style="padding: 6px 16px; font-size: 13px;">Accept</button>
+                <button onclick="respondRequest({{ req.pk }}, 'declined')" class="df-btn df-btn-secondary" style="padding: 6px 16px; font-size: 13px;">Decline</button>
+            </div>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div style="text-align: center; padding: 64px 32px;">
+            <div style="font-size: 48px; margin-bottom: 16px;">📥</div>
+            <h3 style="font-size: 18px; color: var(--text-bright); margin-bottom: 8px;">No requests yet</h3>
+            <p style="color: var(--text-muted);">When other developers want to collaborate on your projects, they will appear here.</p>
+        </div>
+        {% endfor %}
+    </div>
 </div>
+
+<script>
+function respondRequest(reqId, status) {
+    fetch(`/board/request/${reqId}/respond/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ status: status })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === 'success') {
+            document.getElementById(`status-badge-${reqId}`).innerText = status.toUpperCase();
+            document.getElementById(`actions-${reqId}`).style.display = 'none';
+            document.getElementById(`request-${reqId}`).style.borderLeftColor = status === 'accepted' ? 'var(--success)' : 'var(--border)';
+        }
+    });
+}
+</script>
 {% endblock %}

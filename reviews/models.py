@@ -30,3 +30,10 @@ class Vote(models.Model):
     
     class Meta:
         unique_together = ('user', 'review')
+
+class SubmissionVote(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    submission = models.ForeignKey(Submission, on_delete=models.CASCADE, related_name='votes')
+    
+    class Meta:
+        unique_together = ('user', 'submission')

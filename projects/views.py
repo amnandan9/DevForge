@@ -8,18 +8,23 @@ from .forms import ProjectForm, CollabRequestForm
 def project_vote_api(request, pk):
     if request.method == 'POST':
         project = get_object_or_404(Project, pk=pk)
-        vote, created = ProjectVote.objects.get_or_create(user=request.user, project=project)
-        if created:
+        vote_qs = ProjectVote.objects.filter(user=request.user, project=project)
+        if vote_qs.exists():
+            vote_qs.delete()
+            project.vote_count -= 1
+            project.save(update_fields=['vote_count'])
+            project.owner.reputation -= 1
+            project.owner.save(update_fields=['reputation'])
+            project.compute_trending()
+            return JsonResponse({'status': 'unvoted', 'count': project.vote_count})
+        else:
+            ProjectVote.objects.create(user=request.user, project=project)
             project.vote_count += 1
             project.save(update_fields=['vote_count'])
-            project.compute_trending()
-            
-            # Reputation: +1 for receiving an upvote
             project.owner.reputation += 1
             project.owner.save(update_fields=['reputation'])
-            
+            project.compute_trending()
             return JsonResponse({'status': 'voted', 'count': project.vote_count})
-        return JsonResponse({'status': 'already_voted', 'count': project.vote_count})
     return JsonResponse({'error': 'Invalid request'}, status=400)
 
 def board_view(request):
@@ -61,6 +66,39 @@ def project_detail_view(request, pk):
         form = CollabRequestForm()
         
     return render(request, 'projects/detail.html', {'project': project, 'form': form})
+
+from accounts.models import Notification
+import json
+
+@login_required
+def respond_collab_api(request, pk):
+    if request.method == 'POST':
+        collab_req = get_object_or_404(CollabRequest, pk=pk)
+        if collab_req.project.owner != request.user:
+            return JsonResponse({'error': 'Unauthorized'}, status=403)
+            
+        try:
+            data = json.loads(request.body)
+            new_status = data.get('status')
+        except:
+            return JsonResponse({'error': 'Invalid data'}, status=400)
+            
+        if new_status not in ['accepted', 'declined']:
+            return JsonResponse({'error': 'Invalid status'}, status=400)
+            
+        collab_req.status = new_status
+        collab_req.save()
+        
+        # Notify sender
+        Notification.objects.create(
+            recipient=collab_req.sender,
+            actor=request.user,
+            verb=f"{new_status} your collaboration request for '{collab_req.project.title}'",
+            target_url=f"/board/{collab_req.project.pk}/"
+        )
+        
+        return JsonResponse({'status': 'success'})
+    return JsonResponse({'error': 'Invalid request'}, status=400)
 
 @login_required
 def collab_inbox_view(request):

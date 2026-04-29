@@ -1,8 +1,29 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
-from .models import DevLog
+from .models import DevLog, Reaction
 from .forms import DevLogForm
+import json
+from django.http import JsonResponse
+
+@login_required
+def reaction_api(request, pk):
+    if request.method == 'POST':
+        log = get_object_or_404(DevLog, pk=pk)
+        try:
+            data = json.loads(request.body)
+            r_type = data.get('type', 'heart')
+        except:
+            r_type = 'heart'
+            
+        reaction_qs = Reaction.objects.filter(user=request.user, log=log, reaction_type=r_type)
+        if reaction_qs.exists():
+            reaction_qs.delete()
+            return JsonResponse({'status': 'removed', 'type': r_type})
+        else:
+            Reaction.objects.create(user=request.user, log=log, reaction_type=r_type)
+            return JsonResponse({'status': 'added', 'type': r_type})
+    return JsonResponse({'error': 'Invalid request'}, status=400)
 from snippets.models import Snippet
 from projects.models import Project
 from django.utils import timezone

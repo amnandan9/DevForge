@@ -28,109 +28,137 @@
         if (savedTheme === 'light') {
             document.documentElement.setAttribute('data-theme', 'light');
         }
+        const savedSidebar = localStorage.getItem('sidebar-collapsed');
+        if (savedSidebar === 'true') {
+            document.documentElement.classList.add('sidebar-collapsed');
+        }
     </script>
 </head>
 <body>
-    <div class="m-layout">
-        <!-- Sidebar -->
-        <aside class="m-sidebar">
-            <a href="/" class="m-sidebar-logo" style="text-decoration: none;">
-                <span style="color: var(--accent);">Dev</span>Forge
-            </a>
-            
-            <nav>
-                <a href="/" class="m-sidebar-item {% if request.path == '/' %}active{% endif %}">
-                    <span class="m-sidebar-icon">📅</span> DevLog
+    <div class="m-layout" id="app-layout">
+        <!-- Sidebar Drawer (Left) -->
+        <div id="side-drawer" style="position:fixed; top:0; left:-300px; width:300px; height:100vh; background:var(--bg-surface); border-right:1px solid var(--border); z-index:2000; transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1); padding:32px; box-shadow: var(--shadow-md);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:40px;">
+                <a href="/" class="m-sidebar-logo" style="margin-bottom: 0; padding: 0;">
+                    <span style="color: var(--accent);">Dev</span>Forge
                 </a>
-                <a href="/vault/" class="m-sidebar-item {% if '/vault/' in request.path %}active{% endif %}">
-                    <span class="m-sidebar-icon">📦</span> CodeVault
-                </a>
-                <a href="/review/" class="m-sidebar-item {% if '/review/' in request.path %}active{% endif %}">
-                    <span class="m-sidebar-icon">🔍</span> PeerReview
-                </a>
-                <a href="/board/" class="m-sidebar-item {% if '/board/' in request.path %}active{% endif %}">
-                    <span class="m-sidebar-icon">🚀</span> BuildBoard
-                </a>
-            </nav>
-            
-            <div class="m-sidebar-divider"></div>
-            
+                <button onclick="toggleDrawer()" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:20px;">✕</button>
+            </div>
+
             {% if user.is_authenticated %}
-                <a href="{% url 'profile' user.username %}" class="m-sidebar-item {% if '/accounts/@' in request.path %}active{% endif %}">
-                    <span class="m-sidebar-icon">👤</span> Profile
+            <div style="margin-bottom:40px; padding:20px; background:var(--bg-deep); border-radius:var(--radius-md); border:1px solid var(--border);">
+                <div style="display:flex; align-items:center; gap:16px; margin-bottom:16px;">
+                    <div class="df-avatar" style="width:48px; height:48px; border-radius:12px;">
+                        {% if user.avatar %}<img src="{{ user.avatar.url }}" style="width:100%; height:100%; border-radius:inherit;">{% else %}{{ user.username|first|upper }}{% endif %}
+                    </div>
+                    <div>
+                        <div style="font-size:16px; font-weight:800; color:var(--text-bright);">{{ user.username }}</div>
+                        <div style="font-size:12px; color:var(--reputation); font-weight:700;">{{ user.reputation }} Reputation</div>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <a href="{% url 'profile' user.username %}" class="df-btn df-btn-secondary" style="font-size:12px; padding:8px;">Profile</a>
+                    <a href="/accounts/settings/" class="df-btn df-btn-secondary" style="font-size:12px; padding:8px;">Settings</a>
+                </div>
+            </div>
+            {% endif %}
+
+            <div style="display:flex; flex-direction:column; gap:8px;">
+                <a href="/" class="m-sidebar-item {% if request.path == '/' %}active{% endif %}">📅 DevLog Activity</a>
+                <a href="/vault/" class="m-sidebar-item {% if '/vault/' in request.path %}active{% endif %}">📦 CodeVault Library</a>
+                <a href="/review/" class="m-sidebar-item {% if '/review/' in request.path %}active{% endif %}">🔍 PeerReview Queue</a>
+                <a href="/board/" class="m-sidebar-item {% if '/board/' in request.path %}active{% endif %}">🚀 BuildBoard Trending</a>
+                
+                <div class="m-sidebar-divider"></div>
+                
+                {% if user.is_authenticated %}
+                    {% if user.is_superuser %}
+                    <a href="/admin/" class="m-sidebar-item" style="color:var(--warning);">🛡️ Admin Dashboard</a>
+                    {% endif %}
+                    <form action="{% url 'logout' %}" method="post" style="margin-top:20px;">
+                        {% csrf_token %}
+                        <button type="submit" class="df-btn df-btn-secondary" style="width:100%; justify-content:center;">🚪 Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="df-btn df-btn-primary" style="justify-content:center; margin-top:20px;">🔑 Login</a>
+                    <a href="{% url 'signup' %}" class="df-btn df-btn-secondary" style="justify-content:center;">✨ Join DevForge</a>
+                {% endif %}
+            </div>
+        </div>
+        <div id="drawer-overlay" onclick="toggleDrawer()" style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.5); z-index:1999; display:none; backdrop-filter:blur(4px);"></div>
+
+        <!-- Top Header Navigation -->
+        <header class="m-header">
+            <div class="m-header-left">
+                <button onclick="toggleDrawer()" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:24px; padding:0; display:flex; align-items:center; justify-content:center; margin-right:16px;">
+                    ☰
+                </button>
+                <a href="/" class="m-sidebar-logo" style="margin-bottom: 0; padding: 0;">
+                    <span style="color: var(--accent);">Dev</span>Forge
                 </a>
-                <a href="/accounts/settings/" class="m-sidebar-item">
-                    <span class="m-sidebar-icon">⚙️</span> Settings
-                </a>
-                {% if user.is_superuser %}
-                <a href="/admin/" class="m-sidebar-item">
-                    <span class="m-sidebar-icon">🛡️</span> Admin Panel
+                
+                <nav class="m-header-nav" style="margin-left: 20px;">
+                    <a href="/" class="m-header-item {% if request.path == '/' %}active{% endif %}">DevLog</a>
+                    <a href="/vault/" class="m-header-item {% if '/vault/' in request.path %}active{% endif %}">Vault</a>
+                    <a href="/review/" class="m-header-item {% if '/review/' in request.path %}active{% endif %}">Review</a>
+                    <a href="/board/" class="m-header-item {% if '/board/' in request.path %}active{% endif %}">Board</a>
+                </nav>
+            </div>
+            
+            <div style="display:flex; align-items:center; gap:24px;">
+                <!-- Theme Toggle -->
+                <button id="theme-toggle" style="background:none; border:none; color: var(--text-muted); font-size: 18px; cursor: pointer; display: flex; align-items: center;" aria-label="Toggle Theme">
+                    <span id="theme-icon-dark" style="display:none;">🌜</span>
+                    <span id="theme-icon-light" style="display:none;">🌞</span>
+                </button>
+
+                <!-- Notification Bell -->
+                {% if user.is_authenticated %}
+                <a href="{% url 'notifications' %}" style="position:relative; color: var(--text-muted); text-decoration: none;">
+                    <span style="font-size: 18px;">🔔</span>
+                    {% if user.unread_notifications_count > 0 %}
+                    <span style="position:absolute; top: -5px; right: -5px; background: var(--accent); color: white; font-size: 9px; font-weight: 800; min-width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-surface);">
+                        {{ user.unread_notifications_count }}
+                    </span>
+                    {% endif %}
                 </a>
                 {% endif %}
-                
-                <div class="m-sidebar-reputation">
-                    <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">Reputation</div>
-                    <div style="font-size: 24px; font-weight: 800; color: var(--reputation);">{{ user.reputation }}</div>
-                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">🔥 {{ user.current_streak }} day streak</div>
-                </div>
-                
-                <form action="{% url 'logout' %}" method="post" style="margin-top: 16px;">
-                    {% csrf_token %}
-                    <button type="submit" class="m-sidebar-item" style="background:none; border:none; width:100%; cursor:pointer; text-align:left;">
-                        <span class="m-sidebar-icon">🚪</span> Logout
-                    </button>
-                </form>
-            {% else %}
-                <a href="{% url 'login' %}" class="m-sidebar-item {% if '/accounts/login/' in request.path %}active{% endif %}">
-                    <span class="m-sidebar-icon">🔑</span> Login
-                </a>
-                <a href="{% url 'signup' %}" class="m-sidebar-item {% if '/accounts/signup/' in request.path %}active{% endif %}">
-                    <span class="m-sidebar-icon">✨</span> Sign Up
-                </a>
-            {% endif %}
-        </aside>
+
+                {% if user.is_authenticated %}
+                    <div style="display:flex; align-items:center; gap:12px; cursor:pointer;" onclick="toggleDrawer()">
+                        <div class="df-avatar" style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);">
+                            {% if user.avatar %}<img src="{{ user.avatar.url }}" style="width:100%; height:100%; border-radius:inherit;">{% else %}{{ user.username|first|upper }}{% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="df-btn df-btn-secondary" style="padding: 6px 16px; font-size: 13px;">Login</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <script>
+            function toggleDrawer() {
+                const drawer = document.getElementById('side-drawer');
+                const overlay = document.getElementById('drawer-overlay');
+                if (drawer.style.left === '0px') {
+                    drawer.style.left = '-300px';
+                    overlay.style.display = 'none';
+                } else {
+                    drawer.style.left = '0px';
+                    overlay.style.display = 'block';
+                }
+            }
+        </script>
+
+        <style>
+            #user-dropdown.show { display: flex; }
+            @media (max-width: 768px) {
+                .m-header-nav { display: none; } /* Handle mobile differently maybe */
+            }
+        </style>
 
         <!-- Main Content Area -->
         <main class="m-main">
-            <!-- Top Navigation -->
-            <nav class="m-nav">
-                <div style="display:flex; align-items:center; gap:16px; flex:1;">
-                    {% block breadcrumbs %}{% endblock %}
-                    
-                    <!-- Search Bar Placeholder -->
-                    <div style="position:relative; width: 100%; max-width: 400px; margin-left: 16px;">
-                        <input type="text" placeholder="Search snippets, projects..." style="background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-main); padding: 6px 12px 6px 36px; border-radius: 6px; width: 100%; font-size: 14px;">
-                        <span style="position:absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px;">🔍</span>
-                    </div>
-                </div>
-                
-                <div style="display:flex; align-items:center; gap:20px;">
-                    <!-- Theme Toggle -->
-                    <button id="theme-toggle" style="background:none; border:none; color: var(--text-muted); font-size: 20px; cursor: pointer; transition: transform 0.3s; display: flex; align-items: center; justify-content: center;" aria-label="Toggle Theme">
-                        <span id="theme-icon-dark" style="display:none;">🌜</span>
-                        <span id="theme-icon-light" style="display:none;">🌞</span>
-                    </button>
-
-                    <!-- Notification Bell -->
-                    <a href="{% url 'notifications' %}" style="position:relative; cursor:pointer; color: var(--text-muted); text-decoration: none;">
-                        <span style="font-size: 20px;">🔔</span>
-                        <span style="position:absolute; top: -2px; right: -2px; background: var(--danger); width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--bg-deep);"></span>
-                    </a>
-
-                    
-                    {% if user.is_authenticated %}
-                        <div style="display:flex; align-items:center; gap:12px;">
-                            <div style="text-align: right;">
-                                <div style="font-size: 13px; font-weight: 600; color: var(--text-bright);">{{ user.username }}</div>
-                                <div style="font-size: 11px; color: var(--text-muted);">{{ user.reputation }} points</div>
-                            </div>
-                            <div class="df-avatar" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: white; background: linear-gradient(135deg, var(--accent), var(--success));">
-                                {% if user.avatar %}<img src="{{ user.avatar.url }}" class="df-avatar" style="width:100%; height:100%;">{% else %}{{ user.username|first|upper }}{% endif %}
-                            </div>
-                        </div>
-                    {% endif %}
-                </div>
-            </nav>
             
             <!-- Content Grid -->
             <div class="m-content-grid">
@@ -189,7 +217,9 @@
                         <div style="display: flex; flex-direction: column; gap: 12px;">
                             {% for top_user in top_users %}
                             <div style="display: flex; align-items: center; gap: 10px;">
-                                <div class="df-avatar" style="width: 24px; height: 24px; font-size: 10px;">{{ top_user.username|first|upper }}</div>
+                                <div class="df-avatar" style="width: 24px; height: 24px; font-size: 10px; display: flex; align-items: center; justify-content: center; color: white; background: linear-gradient(135deg, var(--accent), var(--success)); overflow: hidden;">
+                                    {% if top_user.avatar %}<img src="{{ top_user.avatar.url }}" style="width:100%; height:100%; object-fit: cover;">{% else %}{{ top_user.username|first|upper }}{% endif %}
+                                </div>
                                 <a href="{% url 'profile' top_user.username %}" style="font-size: 13px; font-weight: 600; color: var(--text-bright); text-decoration: none; flex: 1;">{{ top_user.username }}</a>
                                 <span style="font-size: 12px; color: var(--reputation); font-weight: 700;">{{ top_user.reputation }}</span>
                             </div>
@@ -250,6 +280,7 @@
             themeToggleBtn.style.transform = 'rotate(360deg)';
             setTimeout(() => themeToggleBtn.style.transform = 'none', 300);
         });
+
     </script>
     {% block scripts %}{% endblock %}
 </body>
