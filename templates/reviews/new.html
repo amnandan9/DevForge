@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Request Code Review - DevForge{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; background: #fff; padding: 30px; border-radius: var(--radius-lg); border: 1px solid var(--border);">
+    <h2 style="font-family:'Space Mono',monospace; margin-bottom: 20px;">Request Peer Review</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div style="font-size:12px; color:var(--muted); margin-bottom:20px;">
+            Your current reputation: <strong>{{ user.reputation }}</strong>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <a href="{% url 'review_list' %}" class="m-btn m-btn-ghost">Cancel</a>
+            <button type="submit" class="m-btn m-btn-solid">Submit Code</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

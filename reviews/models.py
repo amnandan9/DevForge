@@ -1,3 +1,32 @@
 from django.db import models
+from django.conf import settings
 
-# Create your models here.
+class Submission(models.Model):
+    STATUS_CHOICES = [('open', 'Open'), ('resolved', 'Resolved')]
+    submitter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='submissions')
+    title = models.CharField(max_length=200)
+    code = models.TextField()
+    language = models.CharField(max_length=50)
+    bounty_points = models.IntegerField(default=0)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='open')
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    def __str__(self):
+        return self.title
+
+class Review(models.Model):
+    submission = models.ForeignKey(Submission, on_delete=models.CASCADE, related_name='reviews')
+    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='given_reviews')
+    feedback = models.TextField()
+    suggested_code = models.TextField(blank=True)
+    is_approved = models.BooleanField(default=False)
+    vote_score = models.IntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+class Vote(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    review = models.ForeignKey(Review, on_delete=models.CASCADE, related_name='votes')
+    is_upvote = models.BooleanField(default=True)
+    
+    class Meta:
+        unique_together = ('user', 'review')
