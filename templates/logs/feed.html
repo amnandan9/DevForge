@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Feed - DevForge{% endblock %}
+
+{% block nav_tabs %}
+<a href="{% url 'feed' %}" class="m-sidebar-item active">Latest Logs</a>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h2 style="font-family:'Space Mono',monospace;">DevLog Feed</h2>
+    <a href="{% url 'new_log' %}" class="m-btn m-btn-solid">📝 Log Activity</a>
+</div>
+
+<div style="display:flex; flex-direction:column; gap:16px;">
+    {% for log in logs %}
+    <div style="background:#fff; border:1px solid var(--border); border-radius:var(--radius-lg); padding:20px;">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+            <div style="width:40px; height:40px; border-radius:12px; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:bold;">
+                {% if log.user.avatar %}<img src="{{ log.user.avatar.url }}" style="width:100%;height:100%;border-radius:12px;object-fit:cover;">{% else %}{{ log.user.username|first|upper }}{% endif %}
+            </div>
+            <div>
+                <a href="{% url 'profile' log.user.username %}" style="font-weight:600; color:var(--ink);">{{ log.user.username }}</a>
+                <div style="font-size:12px; color:var(--muted);">{{ log.created_at|date:"M d, Y" }} · {{ log.mood|title }} · {{ log.hours }}h</div>
+            </div>
+        </div>
+        <p style="white-space:pre-wrap; margin-bottom:16px;">{{ log.content }}</p>
+        <div style="display:flex; gap:8px;">
+            {% for tag in log.tags.split|join:"," %}
+            {% if tag %}
+            <span style="font-size:11px; padding:4px 8px; background:var(--surface2); border-radius:4px; color:var(--muted);">#{{ tag }}</span>
+            {% endif %}
+            {% endfor %}
+        </div>
+        
+        <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border); display:flex; gap:12px;">
+            <!-- Dummy reaction buttons for now -->
+            <button style="background:transparent; border:none; cursor:pointer; font-size:16px;">❤️ 0</button>
+            <button style="background:transparent; border:none; cursor:pointer; font-size:16px;">🦄 0</button>
+            <button style="background:transparent; border:none; cursor:pointer; font-size:16px;">🙌 0</button>
+        </div>
+    </div>
+    {% empty %}
+    <p>No logs yet. Be the first!</p>
+    {% endfor %}
+</div>
+{% endblock %}

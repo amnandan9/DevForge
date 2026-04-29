@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Weekly Digest - DevForge{% endblock %}
+
+{% block content %}
+<div style="background:var(--ink2); color:#fff; border-radius:var(--radius-lg); padding:30px; margin-bottom:20px;">
+    <h2 style="font-family:'Space Mono',monospace; color:var(--accent2); margin-bottom:10px;">Weekly Digest</h2>
+    <p>Here is what {{ profile_username }} accomplished in the last 7 days.</p>
+</div>
+
+<div style="display:flex; gap:20px; margin-bottom:20px;">
+    <div style="flex:1; background:#fff; padding:20px; border-radius:var(--radius-lg); border:1px solid var(--border); text-align:center;">
+        <div style="font-family:'Space Mono',monospace; font-size:24px; font-weight:bold; color:var(--accent);">{{ logs|length }}</div>
+        <div style="font-size:12px; color:var(--muted);">Logs Written</div>
+    </div>
+    <div style="flex:1; background:#fff; padding:20px; border-radius:var(--radius-lg); border:1px solid var(--border); text-align:center;">
+        <div style="font-family:'Space Mono',monospace; font-size:24px; font-weight:bold; color:var(--accent);">{{ total_hours }}</div>
+        <div style="font-size:12px; color:var(--muted);">Hours Coded</div>
+    </div>
+</div>
+
+<div style="display:flex; flex-direction:column; gap:16px;">
+    {% for log in logs %}
+    <div style="background:#fff; border:1px solid var(--border); border-radius:var(--radius-lg); padding:16px;">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">{{ log.created_at|date:"l, M d" }}</div>
+        <p>{{ log.content }}</p>
+    </div>
+    {% empty %}
+    <p>No activity recorded in the last 7 days.</p>
+    {% endfor %}
+</div>
+{% endblock %}

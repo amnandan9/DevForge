@@ -1,3 +1,37 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from .models import DevLog
+from .forms import DevLogForm
+from django.utils import timezone
+from datetime import timedelta
+from django.db.models import Sum
 
-# Create your views here.
+def feed_view(request):
+    logs = DevLog.objects.select_related('user').order_by('-created_at')
+    return render(request, 'logs/feed.html', {'logs': logs})
+
+@login_required
+def new_log_view(request):
+    if request.method == 'POST':
+        form = DevLogForm(request.POST)
+        if form.is_valid():
+            log = form.save(commit=False)
+            log.user = request.user
+            # Simple quality score calc
+            score = min(100, len(log.content) // 5 + len(log.tags.split(',')) * 5)
+            log.quality_score = score
+            log.save()
+            return redirect('feed')
+    else:
+        form = DevLogForm()
+    return render(request, 'logs/new.html', {'form': form})
+
+def weekly_digest_view(request, username):
+    week_ago = timezone.now() - timedelta(days=7)
+    logs = DevLog.objects.filter(user__username=username, created_at__gte=week_ago)
+    total_hours = logs.aggregate(Sum('hours'))['hours__sum'] or 0
+    return render(request, 'logs/digest.html', {
+        'logs': logs,
+        'profile_username': username,
+        'total_hours': total_hours
+    })
