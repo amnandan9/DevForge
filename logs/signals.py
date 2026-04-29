@@ -24,7 +24,8 @@ def auto_log_snippet(sender, instance, created, **kwargs):
             content=f"🚀 Shared a new code snippet in the Vault: '{instance.title}'",
             mood='activity',
             hours=0.5,
-            tags=f"vault,{instance.language}"
+            tags=f"vault,{instance.language}",
+            target_url=f"/vault/{instance.pk}/"
         )
 
 @receiver(post_save, sender=Submission)
@@ -35,7 +36,8 @@ def auto_log_review_request(sender, instance, created, **kwargs):
             content=f"🔍 Requested a PeerReview for: '{instance.title}'",
             mood='activity',
             hours=1.0,
-            tags=f"review,{instance.language}"
+            tags=f"review,{instance.language}",
+            target_url=f"/review/{instance.pk}/"
         )
 
 @receiver(post_save, sender=Project)
@@ -46,5 +48,6 @@ def auto_log_project(sender, instance, created, **kwargs):
             content=f"🛠️ Started a new project on BuildBoard: '{instance.title}'",
             mood='activity',
             hours=2.0,
-            tags="project,buildboard"
+            tags="project,buildboard",
+            target_url=f"/board/{instance.pk}/"
         )
