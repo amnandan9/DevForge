@@ -51,7 +51,7 @@
                 <p style="font-size: 15px; color: var(--text-main); margin: 16px 0; line-height: 1.6; white-space: pre-wrap;">{{ log.content }}</p>
                 
                 <div style="display: flex; gap: 20px; align-items: center; padding-top: 16px; border-top: 1px solid var(--border-muted);">
-                    <button class="reaction-btn {% if user in log.reactions.all.user %}active{% endif %}" data-log-id="{{ log.pk }}" data-type="heart" style="background:transparent; border:none; cursor:pointer; font-size:14px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+                    <button class="reaction-btn {% if user in log.reacted_users %}active{% endif %}" data-log-id="{{ log.pk }}" data-type="heart" style="background:transparent; border:none; cursor:pointer; font-size:14px; color:{% if user in log.reacted_users %}var(--accent){% else %}var(--text-muted){% endif %}; display:flex; align-items:center; gap:6px;">
                         <span>❤️</span> <span class="count">{{ log.reactions.count }}</span>
                     </button>
                 </div>
