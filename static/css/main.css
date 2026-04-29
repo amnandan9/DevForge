@@ -120,4 +120,42 @@ a {
 @media(max-width:768px) {
     .m-layout { grid-template-columns:1fr; }
     .m-sidebar { display:none; }
+    .m-main { padding-bottom: 70px; }
+    .m-mobile-bar { display: flex; }
+}
+
+.m-mobile-bar {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: var(--ink2);
+    border-top: 1px solid rgba(255,255,255,.06);
+    justify-content: space-around;
+    align-items: center;
+    z-index: 1000;
+}
+
+.m-mobile-item {
+    font-size: 20px;
+    color: #A0A0C0;
+    text-decoration: none;
+}
+
+.m-mobile-item:active {
+    color: #fff;
+}
+
+/* Empty States */
+.m-empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+}
+.m-empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    display: block;
 }

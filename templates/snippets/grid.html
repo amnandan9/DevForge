@@ -27,7 +27,11 @@
         </div>
     </a>
     {% empty %}
-    <p>No snippets found.</p>
+    <div class="m-empty" style="grid-column: 1 / -1;">
+        <span class="m-empty-icon">📦</span>
+        <p>Your CodeVault is empty. Share your first reusable snippet!</p>
+        <a href="{% url 'new_snippet' %}" class="m-btn m-btn-ghost" style="margin-top:16px; display:inline-block;">Add Snippet</a>
+    </div>
     {% endfor %}
 </div>
 {% endblock %}

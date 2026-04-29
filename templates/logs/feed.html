@@ -40,7 +40,11 @@
         </div>
     </div>
     {% empty %}
-    <p>No logs yet. Be the first!</p>
+    <div class="m-empty">
+        <span class="m-empty-icon">📅</span>
+        <p>No activity logs found. Start logging your progress today!</p>
+        <a href="{% url 'new_log' %}" class="m-btn m-btn-ghost" style="margin-top:16px; display:inline-block;">Create First Log</a>
+    </div>
     {% endfor %}
 </div>
 {% endblock %}
