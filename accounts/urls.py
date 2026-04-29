@@ -10,5 +10,7 @@ urlpatterns = [
     path('notifications/', views.notifications_view, name='notifications'),
     path('notifications/read/', views.mark_notifications_read, name='mark_notifications_read'),
     path('settings/', views.settings_view, name='settings'),
+    path('help/', views.help_view, name='help'),
+    path('site-review/submit/', views.submit_site_review_view, name='submit_site_review'),
 ]
 
