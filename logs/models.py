@@ -4,7 +4,7 @@ from django.conf import settings
 class DevLog(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='logs')
     content = models.TextField()
-    mood = models.CharField(max_length=50, choices=[('focused', 'Focused'), ('frustrated', 'Frustrated'), ('flow', 'Flow State'), ('learning', 'Learning')])
+    mood = models.CharField(max_length=50, choices=[('focused', 'Focused'), ('frustrated', 'Frustrated'), ('flow', 'Flow State'), ('learning', 'Learning'), ('activity', 'Activity Update')])
     hours = models.DecimalField(max_digits=4, decimal_places=1)
     quality_score = models.IntegerField(default=0)
     tags = models.CharField(max_length=200, help_text="Comma separated tags")
@@ -12,6 +12,10 @@ class DevLog(models.Model):
     
     def __str__(self):
         return f"{self.user.username} - {self.created_at.date()}"
+    
+    @property
+    def reacted_users(self):
+        return [r.user for r in self.reactions.all()]
 
 class Reaction(models.Model):
     REACTION_TYPES = [
