@@ -8,6 +8,7 @@ class DevLog(models.Model):
     hours = models.DecimalField(max_digits=4, decimal_places=1)
     quality_score = models.IntegerField(default=0)
     tags = models.CharField(max_length=200, help_text="Comma separated tags")
+    target_url = models.CharField(max_length=255, blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     
     def __str__(self):
