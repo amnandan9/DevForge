@@ -46,7 +46,7 @@
             <div class="df-card df-card-hover" style="padding: 20px;">
                 <div style="display: flex; gap: 12px;">
                     <div class="df-avatar" style="width: 32px; height: 32px; font-size: 12px;">
-                        {{ log.user.username|first|upper }}
+                        {% if log.user.avatar %}<img src="{{ log.user.avatar.url }}" style="width:100%; height:100%; border-radius:inherit; object-fit:cover;">{% else %}{{ log.user.username|first|upper }}{% endif %}
                     </div>
                     <div style="flex: 1;">
                         <div style="display: flex; justify-content: space-between;">
