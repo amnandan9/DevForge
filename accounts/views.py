@@ -7,6 +7,7 @@ from snippets.models import Snippet
 from reviews.models import Review
 from projects.models import Project
 from django.db.models import Avg
+import json
 
 def signup_view(request):
     if request.method == 'POST':
@@ -29,7 +30,8 @@ def profile_view(request, username):
     
     # Mood data for Chart.js
     from django.db.models import Count
-    mood_data = list(user_profile.logs.values('mood').annotate(count=Count('mood')))
+    mood_list = list(user_profile.logs.values('mood').annotate(count=Count('mood')))
+    mood_data = json.dumps(mood_list)
     
     return render(request, 'accounts/profile.html', {
         'user_profile': user_profile,
