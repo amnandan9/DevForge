@@ -105,7 +105,7 @@
             </div>
             
             <h2 style="font-size: 18px; font-weight: 700; color: var(--text-bright); margin: 32px 0 16px;">Badges</h2>
-            <div class="df-card" style="display: flex; flex-wrap: wrap; gap: 12px;">
+            <div class="df-card" style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 32px;">
                 {% for badge in user_profile.badges.all %}
                 <div style="padding: 10px 16px; background: var(--bg-deep); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; display: flex; align-items: center; gap: 12px; transition: transform 0.2s, border-color 0.2s; cursor: default;" onmouseover="this.style.borderColor='var(--accent)'; this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='var(--border)'; this.style.transform='none'">
                     <div style="font-size: 20px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));">
@@ -120,6 +120,17 @@
                 <p style="font-size: 13px; color: var(--text-muted); padding: 12px;">No badges earned yet.</p>
                 {% endfor %}
             </div>
+
+            {% if user == user_profile %}
+            <h2 style="font-size: 18px; font-weight: 700; color: var(--text-bright); margin-bottom: 16px;">Submit Platform Review</h2>
+            <div class="df-card">
+                <form action="{% url 'submit_site_review' %}" method="post">
+                    {% csrf_token %}
+                    <textarea name="content" class="df-input" style="min-height: 100px; margin-bottom: 16px;" placeholder="What do you think of DevForge?"></textarea>
+                    <button type="submit" class="df-btn df-btn-primary" style="width: 100%; justify-content: center;">Share Review</button>
+                </form>
+            </div>
+            {% endif %}
         </div>
     </div>
 </div>
