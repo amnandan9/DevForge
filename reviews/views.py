@@ -7,6 +7,10 @@ from django.db.models import Sum
 from django.utils import timezone
 from datetime import timedelta
 import json
+from rest_framework import viewsets, permissions, status
+from rest_framework.response import Response
+from rest_framework.decorators import action
+from .serializers import SubmissionSerializer, ReviewSerializer
 
 @login_required
 def review_vote_api(request, pk):
@@ -156,3 +160,25 @@ def leaderboard_view(request):
            .annotate(weekly_pts=Sum('vote_score'))
            .order_by('-weekly_pts')[:10])
     return render(request, 'reviews/leaderboard.html', {'top': top})
+
+class TicketViewSet(viewsets.ModelViewSet):
+    queryset = Submission.objects.all().order_by('-created_at')
+    serializer_class = SubmissionSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+
+    def perform_create(self, serializer):
+        serializer.save(submitter=self.request.user)
+
+    @action(detail=True, methods=['post'])
+    def add_comment(self, request, pk=None):
+        submission = self.get_object()
+        serializer = ReviewSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(submission=submission, reviewer=request.user)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+class APIReviewViewSet(viewsets.ModelViewSet):
+    queryset = Review.objects.all().order_by('-created_at')
+    serializer_class = ReviewSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
