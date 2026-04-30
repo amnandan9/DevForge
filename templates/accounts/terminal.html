@@ -22,9 +22,18 @@
 
     <!-- Terminal Body -->
     <div id="terminal-container" style="height: 500px; padding: 20px; font-family: var(--font-code); font-size: 14px; line-height: 1.5; overflow-y: auto; color: #fff;">
-        <div style="color: var(--accent); margin-bottom: 10px;">Welcome to DevForge CLI v1.0.0</div>
-        <div style="color: #888; margin-bottom: 20px;">Type 'help' to see available commands.</div>
+        <div style="color: var(--accent); margin-bottom: 10px; font-weight: 800; font-size: 16px;">DevForge System Shell v1.0.0</div>
+        <div style="color: #888; margin-bottom: 20px;">Terminal established via secure tunnel. Type 'help' for more.</div>
         
+        <!-- Quick Action Buttons -->
+        <div style="display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap;">
+            <button onclick="runCommand('whoami')" class="term-btn">👤 whoami</button>
+            <button onclick="runCommand('reputation')" class="term-btn">💎 rep</button>
+            <button onclick="runCommand('projects')" class="term-btn">🚀 projects</button>
+            <button onclick="runCommand('snippets')" class="term-btn">📦 snippets</button>
+            <button onclick="runCommand('clear')" class="term-btn">🧹 clear</button>
+        </div>
+
         <div id="terminal-output"></div>
         
         <div style="display: flex; align-items: center; gap: 8px;">
@@ -49,6 +58,24 @@
     #terminal-container::-webkit-scrollbar-thumb:hover {
         background: var(--accent);
     }
+    .term-btn {
+        background: #1a1a2e;
+        border: 1px solid #333;
+        color: #ccc;
+        padding: 6px 12px;
+        font-family: var(--font-code);
+        font-size: 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .term-btn:hover {
+        background: var(--accent-muted);
+        border-color: var(--accent);
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(155, 89, 182, 0.3);
+    }
 </style>
 {% endblock %}
 
@@ -60,49 +87,58 @@
 
     container.addEventListener('click', () => input.focus());
 
+    function runCommand(cmd) {
+        processCommand(cmd);
+    }
+
     input.addEventListener('keydown', function(e) {
         if (e.key === 'Enter') {
             const command = this.value.trim();
             this.value = '';
-            
-            // Append the prompt and command to output
-            const cmdLine = document.createElement('div');
-            cmdLine.innerHTML = `<span style="color: var(--accent); font-weight: 700;">{{ user.username }}@devforge:~$</span> <span style="color: #fff;">${command}</span>`;
-            output.appendChild(cmdLine);
-
-            if (command.toLowerCase() === 'clear') {
-                output.innerHTML = '';
-                return;
-            }
-
-            // Call API
-            fetch('{% url "terminal_api" %}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': '{{ csrf_token }}'
-                },
-                body: JSON.stringify({ command: command })
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.output) {
-                    const resultLine = document.createElement('div');
-                    resultLine.style.whiteSpace = 'pre-wrap';
-                    resultLine.style.color = '#ccc';
-                    resultLine.style.margin = '4px 0 12px 0';
-                    resultLine.innerText = data.output;
-                    output.appendChild(resultLine);
-                }
-                container.scrollTop = container.scrollHeight;
-            })
-            .catch(err => {
-                const errLine = document.createElement('div');
-                errLine.style.color = 'var(--danger)';
-                errLine.innerText = 'Connection error.';
-                output.appendChild(errLine);
-            });
+            processCommand(command);
         }
     });
+
+    function processCommand(command) {
+        if (!command) return;
+        
+        // Append the prompt and command to output
+        const cmdLine = document.createElement('div');
+        cmdLine.innerHTML = `<span style="color: var(--accent); font-weight: 700;">{{ user.username }}@devforge:~$</span> <span style="color: #fff;">${command}</span>`;
+        output.appendChild(cmdLine);
+
+        if (command.toLowerCase() === 'clear') {
+            output.innerHTML = '';
+            return;
+        }
+
+        // Call API
+        fetch('{% url "terminal_api" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({ command: command })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.output) {
+                const resultLine = document.createElement('div');
+                resultLine.style.whiteSpace = 'pre-wrap';
+                resultLine.style.color = '#ccc';
+                resultLine.style.margin = '4px 0 12px 0';
+                resultLine.innerText = data.output;
+                output.appendChild(resultLine);
+            }
+            container.scrollTop = container.scrollHeight;
+        })
+        .catch(err => {
+            const errLine = document.createElement('div');
+            errLine.style.color = 'var(--danger)';
+            errLine.innerText = 'Connection error.';
+            output.appendChild(errLine);
+        });
+    }
 </script>
 {% endblock %}
