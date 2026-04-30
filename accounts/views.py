@@ -168,3 +168,47 @@ def superuser_dashboard(request):
     
     users = User.objects.all().order_by('-date_joined')
     return render(request, 'accounts/admin_dashboard.html', {'all_users': users})
+
+@login_required
+def community_suggestions_view(request):
+    from .models import Suggestion
+    if request.method == 'POST':
+        title = request.POST.get('title')
+        content = request.POST.get('content')
+        if title and content:
+            Suggestion.objects.create(user=request.user, title=title, content=content)
+            messages.success(request, "Your suggestion has been posted!")
+            return redirect('community_suggestions')
+            
+    suggestions = Suggestion.objects.all().select_related('user')
+    return render(request, 'accounts/suggestions.html', {'suggestions': suggestions})
+
+@login_required
+def vote_suggestion_api(request, pk):
+    from .models import Suggestion
+    suggestion = get_object_or_404(Suggestion, pk=pk)
+    if request.user in suggestion.upvotes.all():
+        suggestion.upvotes.remove(request.user)
+        status = 'removed'
+    else:
+        suggestion.upvotes.add(request.user)
+        status = 'added'
+    return JsonResponse({'status': status, 'count': suggestion.upvotes.count()})
+
+def help_faq_view(request):
+    from .models import FAQ
+    faqs = FAQ.objects.all()
+    # Add some default FAQs if none exist
+    if not faqs.exists():
+        default_faqs = [
+            ("What is DevForge?", "DevForge is a collaborative platform for developers to share logs, code snippets, and projects."),
+            ("How do I earn reputation?", "You earn reputation when others upvote your snippets or projects, and by maintaining a daily log streak."),
+            ("What is CodeVault?", "CodeVault is where you can store and share reusable code snippets with the community."),
+            ("What is BuildBoard?", "BuildBoard is a platform to showcase your projects and find collaborators."),
+            ("How do I start a streak?", "Post a DevLog every day to maintain and grow your streak!")
+        ]
+        for q, a in default_faqs:
+            FAQ.objects.get_or_create(question=q, answer=a, defaults={'order': 0})
+        faqs = FAQ.objects.all()
+        
+    return render(request, 'accounts/help.html', {'faqs': faqs})

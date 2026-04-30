@@ -11,11 +11,12 @@
 {% block right_panel %}
 <div class="df-card">
     <div style="text-align: center; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border);">
-        <div style="font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">Upvotes</div>
-        <div id="vote-count" style="font-size: 32px; font-weight: 800; color: var(--text-bright); transition: transform 0.3s;">{{ project.vote_count }}</div>
-        <button id="upvote-btn" data-project-id="{{ project.pk }}" class="df-btn df-btn-primary" style="width: 100%; margin-top: 16px;">
-            <span>▲</span> Upvote
-        </button>
+        <div style="font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">Community Score</div>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 16px;">
+            <button class="vote-action" data-type="1" style="background:none; border:none; color: var(--text-muted); cursor:pointer; font-size: 24px; transition: transform 0.2s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text-muted)'">▲</button>
+            <div id="vote-count" style="font-size: 32px; font-weight: 800; color: var(--text-bright); min-width: 60px;">{{ project.vote_count }}</div>
+            <button class="vote-action" data-type="-1" style="background:none; border:none; color: var(--text-muted); cursor:pointer; font-size: 24px; transition: transform 0.2s;" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text-muted)'">▼</button>
+        </div>
     </div>
 
     <div style="margin-bottom: 24px;">
@@ -42,14 +43,21 @@
     </div>
 
     <div style="margin-bottom: 24px; padding-top: 24px; border-top: 1px solid var(--border-muted);">
-        <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 12px;">Reactions</div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
             {% load snippet_extras %}
             {% with reactions=project.reactions.all %}
-            <button class="proj-react" data-type="heart" style="background: var(--bg-deep); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; cursor: pointer; color: var(--text-muted);">❤️ <span class="count">{{ reactions|filter_type:'heart'|length }}</span></button>
-            <button class="proj-react" data-type="unicorn" style="background: var(--bg-deep); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; cursor: pointer; color: var(--text-muted);">🦄 <span class="count">{{ reactions|filter_type:'unicorn'|length }}</span></button>
-            <button class="proj-react" data-type="clap" style="background: var(--bg-deep); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; cursor: pointer; color: var(--text-muted);">🙌 <span class="count">{{ reactions|filter_type:'clap'|length }}</span></button>
-            <button class="proj-react" data-type="idea" style="background: var(--bg-deep); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; cursor: pointer; color: var(--text-muted);">💡 <span class="count">{{ reactions|filter_type:'idea'|length }}</span></button>
+            <button class="proj-react" data-type="heart" style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 20px; padding: 6px 14px; cursor: pointer; color: var(--text-muted); transition: all 0.2s; display: flex; align-items: center; gap: 8px;" onmouseover="this.style.borderColor='var(--accent)'; this.style.color='var(--text-bright)'; this.style.background='var(--bg-surface-hover)'" onmouseout="this.style.borderColor='var(--border)'; this.style.color='var(--text-muted)'; this.style.background='var(--bg-surface)'">
+                ❤️ <span class="count">{{ reactions|filter_type:'heart'|length }}</span>
+            </button>
+            <button class="proj-react" data-type="unicorn" style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 20px; padding: 6px 14px; cursor: pointer; color: var(--text-muted); transition: all 0.2s; display: flex; align-items: center; gap: 8px;" onmouseover="this.style.borderColor='var(--accent)'; this.style.color='var(--text-bright)'; this.style.background='var(--bg-surface-hover)'" onmouseout="this.style.borderColor='var(--border)'; this.style.color='var(--text-muted)'; this.style.background='var(--bg-surface)'">
+                🦄 <span class="count">{{ reactions|filter_type:'unicorn'|length }}</span>
+            </button>
+            <button class="proj-react" data-type="clap" style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 20px; padding: 6px 14px; cursor: pointer; color: var(--text-muted); transition: all 0.2s; display: flex; align-items: center; gap: 8px;" onmouseover="this.style.borderColor='var(--accent)'; this.style.color='var(--text-bright)'; this.style.background='var(--bg-surface-hover)'" onmouseout="this.style.borderColor='var(--border)'; this.style.color='var(--text-muted)'; this.style.background='var(--bg-surface)'">
+                🙌 <span class="count">{{ reactions|filter_type:'clap'|length }}</span>
+            </button>
+            <button class="proj-react" data-type="idea" style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 20px; padding: 6px 14px; cursor: pointer; color: var(--text-muted); transition: all 0.2s; display: flex; align-items: center; gap: 8px;" onmouseover="this.style.borderColor='var(--accent)'; this.style.color='var(--text-bright)'; this.style.background='var(--bg-surface-hover)'" onmouseout="this.style.borderColor='var(--border)'; this.style.color='var(--text-muted)'; this.style.background='var(--bg-surface)'">
+                💡 <span class="count">{{ reactions|filter_type:'idea'|length }}</span>
+            </button>
             {% endwith %}
         </div>
     </div>
@@ -124,46 +132,56 @@
 {% block scripts %}
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        const upvoteBtn = document.getElementById('upvote-btn');
         const voteCount = document.getElementById('vote-count');
 
-        if(upvoteBtn) {
-            upvoteBtn.addEventListener('click', function() {
-                const projectId = this.getAttribute('data-project-id');
+        // Voting Logic (Optimistic)
+        document.querySelectorAll('.vote-action').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const vType = parseInt(this.getAttribute('data-type'));
+                const projectId = "{{ project.pk }}";
+                
+                // Instant Visual feedback
+                this.style.transform = 'scale(1.4)';
+                setTimeout(() => this.style.transform = 'scale(1)', 200);
+
+                // Optimistically update count (temporary)
+                let currentVal = parseInt(voteCount.innerText);
+                voteCount.innerText = currentVal + vType;
+
                 fetch(`/board/${projectId}/vote/`, {
                     method: 'POST',
                     headers: {
                         'X-CSRFToken': '{{ csrf_token }}',
                         'Content-Type': 'application/json'
-                    }
+                    },
+                    body: JSON.stringify({ vote_type: vType })
                 })
                 .then(response => response.json())
                 .then(data => {
-                    if(data.status === 'voted') {
+                    if (data.status) {
                         voteCount.innerText = data.count;
-                        voteCount.style.transform = 'scale(1.3)';
-                        voteCount.style.color = 'var(--success)';
-                        setTimeout(() => {
-                            voteCount.style.transform = 'scale(1)';
-                            voteCount.style.color = 'var(--text-bright)';
-                        }, 300);
-                        upvoteBtn.classList.add('df-btn-secondary');
-                        upvoteBtn.classList.remove('df-btn-primary');
-                        upvoteBtn.innerHTML = '<span>✓</span> Voted';
-                    } else if (data.status === 'already_voted') {
-                        upvoteBtn.innerHTML = '<span>✓</span> Voted';
-                        upvoteBtn.classList.add('df-btn-secondary');
-                        upvoteBtn.classList.remove('df-btn-primary');
+                        voteCount.style.color = data.count > 0 ? 'var(--success)' : (data.count < 0 ? 'var(--danger)' : 'var(--text-bright)');
                     }
                 })
-                .catch(err => console.error(err));
+                .catch(err => {
+                    console.error(err);
+                    voteCount.innerText = currentVal; // Revert on error
+                });
             });
-        }
+        });
 
+        // Reaction Logic (Optimistic)
         document.querySelectorAll('.proj-react').forEach(btn => {
             btn.addEventListener('click', function() {
                 const type = this.getAttribute('data-type');
-                fetch("{% url 'project_reaction_api' project.pk %}", {
+                const countSpan = this.querySelector('.count');
+                const projectId = "{{ project.pk }}";
+                
+                // Instant animation
+                this.style.transform = 'scale(1.2)';
+                setTimeout(() => this.style.transform = 'scale(1)', 200);
+
+                fetch(`/board/${projectId}/react/`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -174,13 +192,7 @@
                 .then(res => res.json())
                 .then(data => {
                     if (data.status === 'added' || data.status === 'removed') {
-                        const countSpan = this.querySelector('.count');
-                        let currentCount = parseInt(countSpan.innerText);
-                        countSpan.innerText = data.status === 'added' ? currentCount + 1 : currentCount - 1;
-                        
-                        this.style.transform = 'scale(1.2)';
-                        setTimeout(() => this.style.transform = 'scale(1)', 200);
-                        
+                        countSpan.innerText = data.count;
                         if (data.status === 'added') {
                             this.style.borderColor = 'var(--accent)';
                             this.style.color = 'var(--accent)';

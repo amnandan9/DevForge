@@ -19,10 +19,13 @@ def snippet_reaction_api(request, pk):
         reaction_qs = SnippetReaction.objects.filter(user=request.user, snippet=snippet, reaction_type=r_type)
         if reaction_qs.exists():
             reaction_qs.delete()
-            return JsonResponse({'status': 'removed', 'type': r_type, 'count': snippet.reactions.count()})
+            status = 'removed'
         else:
             SnippetReaction.objects.create(user=request.user, snippet=snippet, reaction_type=r_type)
-            return JsonResponse({'status': 'added', 'type': r_type, 'count': snippet.reactions.count()})
+            status = 'added'
+            
+        count = snippet.reactions.filter(reaction_type=r_type).count()
+        return JsonResponse({'status': status, 'type': r_type, 'count': count})
     return JsonResponse({'error': 'Invalid request'}, status=400)
 
 @login_required
@@ -52,11 +55,22 @@ def snippet_rate_api(request, pk):
 from django.db.models import Avg, Count
 
 def vault_grid_view(request):
+    query = request.GET.get('q', '')
     snippets = Snippet.objects.annotate(
         avg_rating=Avg('ratings__stars'),
         reaction_count=Count('reactions')
-    ).order_by('-created_at')
-    return render(request, 'snippets/grid.html', {'snippets': snippets})
+    )
+    
+    if query:
+        from django.db.models import Q
+        snippets = snippets.filter(
+            Q(title__icontains=query) | 
+            Q(tags__icontains=query) | 
+            Q(description__icontains=query)
+        )
+        
+    snippets = snippets.order_by('-created_at')
+    return render(request, 'snippets/grid.html', {'snippets': snippets, 'query': query})
 
 @login_required
 def new_snippet_view(request):

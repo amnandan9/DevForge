@@ -7,24 +7,44 @@ from .forms import ProjectForm, CollabRequestForm
 @login_required
 def project_vote_api(request, pk):
     if request.method == 'POST':
+        import json
         project = get_object_or_404(Project, pk=pk)
+        try:
+            data = json.loads(request.body)
+            v_type = int(data.get('vote_type', 1)) # 1 for up, -1 for down
+        except:
+            v_type = 1
+            
         vote_qs = ProjectVote.objects.filter(user=request.user, project=project)
+        
         if vote_qs.exists():
-            vote_qs.delete()
-            project.vote_count -= 1
-            project.save(update_fields=['vote_count'])
-            project.owner.reputation -= 1
-            project.owner.save(update_fields=['reputation'])
-            project.compute_trending()
-            return JsonResponse({'status': 'unvoted', 'count': project.vote_count})
+            existing_vote = vote_qs.first()
+            if existing_vote.vote_type == v_type:
+                # Remove vote if same type clicked again
+                project.vote_count -= v_type
+                project.owner.reputation -= v_type
+                existing_vote.delete()
+                status = 'removed'
+            else:
+                # Change vote type
+                old_type = existing_vote.vote_type
+                project.vote_count -= old_type # undo old
+                project.vote_count += v_type   # add new
+                project.owner.reputation += (v_type - old_type)
+                existing_vote.vote_type = v_type
+                existing_vote.save()
+                status = 'changed'
         else:
-            ProjectVote.objects.create(user=request.user, project=project)
-            project.vote_count += 1
-            project.save(update_fields=['vote_count'])
-            project.owner.reputation += 1
-            project.owner.save(update_fields=['reputation'])
-            project.compute_trending()
-            return JsonResponse({'status': 'voted', 'count': project.vote_count})
+            # New vote
+            ProjectVote.objects.create(user=request.user, project=project, vote_type=v_type)
+            project.vote_count += v_type
+            project.owner.reputation += v_type
+            status = 'added'
+            
+        project.save(update_fields=['vote_count'])
+        project.owner.save(update_fields=['reputation'])
+        project.compute_trending()
+        return JsonResponse({'status': status, 'count': project.vote_count, 'vote_type': v_type})
     return JsonResponse({'error': 'Invalid request'}, status=400)
 
 @login_required
@@ -40,17 +60,31 @@ def project_reaction_api(request, pk):
         reaction_qs = ProjectReaction.objects.filter(user=request.user, project=project, reaction_type=r_type)
         if reaction_qs.exists():
             reaction_qs.delete()
-            return JsonResponse({'status': 'removed', 'type': r_type, 'count': project.reactions.count()})
+            status = 'removed'
         else:
             ProjectReaction.objects.create(user=request.user, project=project, reaction_type=r_type)
-            return JsonResponse({'status': 'added', 'type': r_type, 'count': project.reactions.count()})
+            status = 'added'
+            
+        count = project.reactions.filter(reaction_type=r_type).count()
+        return JsonResponse({'status': status, 'type': r_type, 'count': count})
     return JsonResponse({'error': 'Invalid request'}, status=400)
 
 from django.db.models import Count
 
 def board_view(request):
-    projects = Project.objects.annotate(reaction_count=Count('reactions')).order_by('-trending_score')
-    return render(request, 'projects/board.html', {'projects': projects, 'tab': 'all'})
+    query = request.GET.get('q', '')
+    projects = Project.objects.annotate(reaction_count=Count('reactions'))
+    
+    if query:
+        from django.db.models import Q
+        projects = projects.filter(
+            Q(title__icontains=query) | 
+            Q(tech_stack__icontains=query) | 
+            Q(description__icontains=query)
+        )
+        
+    projects = projects.order_by('-trending_score')
+    return render(request, 'projects/board.html', {'projects': projects, 'tab': 'all', 'query': query})
 
 def collab_board_view(request):
     projects = Project.objects.filter(looking_for_collab=True).annotate(reaction_count=Count('reactions')).order_by('-created_at')

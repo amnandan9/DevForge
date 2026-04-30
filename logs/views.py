@@ -19,10 +19,13 @@ def reaction_api(request, pk):
         reaction_qs = Reaction.objects.filter(user=request.user, log=log, reaction_type=r_type)
         if reaction_qs.exists():
             reaction_qs.delete()
-            return JsonResponse({'status': 'removed', 'type': r_type})
+            status = 'removed'
         else:
             Reaction.objects.create(user=request.user, log=log, reaction_type=r_type)
-            return JsonResponse({'status': 'added', 'type': r_type})
+            status = 'added'
+            
+        count = log.reactions.filter(reaction_type=r_type).count()
+        return JsonResponse({'status': status, 'type': r_type, 'count': count})
     return JsonResponse({'error': 'Invalid request'}, status=400)
 from snippets.models import Snippet
 from projects.models import Project
@@ -44,8 +47,19 @@ def home_view(request):
     })
 
 def feed_view(request):
-    logs = DevLog.objects.select_related('user').order_by('-created_at')
-    return render(request, 'logs/feed.html', {'logs': logs})
+    query = request.GET.get('q', '')
+    logs = DevLog.objects.select_related('user')
+    
+    if query:
+        from django.db.models import Q
+        logs = logs.filter(
+            Q(content__icontains=query) | 
+            Q(tags__icontains=query) | 
+            Q(user__username__icontains=query)
+        )
+        
+    logs = logs.order_by('-created_at')
+    return render(request, 'logs/feed.html', {'logs': logs, 'query': query})
 
 
 @login_required
@@ -55,6 +69,16 @@ def new_log_view(request):
         if form.is_valid():
             log = form.save(commit=False)
             log.user = request.user
+            
+            # Only superusers can set custom dates
+            if request.user.is_superuser and form.cleaned_data.get('created_at'):
+                custom_date = form.cleaned_data.get('created_at')
+                # Combine date with current time to maintain granularity
+                now = timezone.now()
+                log.created_at = timezone.make_aware(
+                    timezone.datetime.combine(custom_date, now.time())
+                )
+            
             # Simple quality score calc
             score = min(100, len(log.content) // 5 + len(log.tags.split(',')) * 5)
             log.quality_score = score

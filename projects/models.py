@@ -19,7 +19,8 @@ class Project(models.Model):
     tags = models.CharField(max_length=200, help_text="Comma separated tags")
     looking_for_collab = models.BooleanField(default=False)
     collab_bounty = models.IntegerField(default=0) # Bounty offered for successful collab
-    vote_count = models.IntegerField(default=0)
+    vote_count = models.IntegerField(default=0) # Sum of upvotes - downvotes
+    score = models.IntegerField(default=0)      # Redundant but useful
     view_count = models.IntegerField(default=0)
     trending_score = models.FloatField(default=0.0)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -35,6 +36,7 @@ class Project(models.Model):
 class ProjectVote(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='votes')
+    vote_type = models.SmallIntegerField(choices=[(1, 'Upvote'), (-1, 'Downvote')], default=1)
     
     class Meta:
         unique_together = ('user', 'project')

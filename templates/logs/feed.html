@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load log_extras %}
 {% block title %}DevLog Feed - DevForge{% endblock %}
 
 {% block breadcrumbs %}
@@ -8,9 +9,17 @@
 {% endblock %}
 
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
     <h2 style="font-size: 20px; font-weight: 800; color: var(--text-bright);">Developer Activity</h2>
-    <a href="{% url 'new_log' %}" class="df-btn df-btn-primary">
+    
+    <div class="df-search-wrapper" style="flex: 1; max-width: 500px; margin: 0 auto;">
+        <form action="." method="GET">
+            <input type="text" name="q" value="{{ query|default:'' }}" class="df-input df-search-input" placeholder="Search logs, tags, or users...">
+            <span class="df-search-icon">🔍</span>
+        </form>
+    </div>
+
+    <a href="{% url 'new_log' %}" class="df-btn df-btn-primary" style="white-space: nowrap;">
         <span>📝</span> New Log
     </a>
 </div>
@@ -98,6 +107,10 @@ document.querySelectorAll('.reaction-btn').forEach(btn => {
         const rType = this.getAttribute('data-type');
         const countElem = this.querySelector('.count');
         
+        // Instant animation
+        this.style.transform = 'scale(1.2)';
+        setTimeout(() => this.style.transform = 'scale(1)', 200);
+
         fetch(`/api/reaction/${logId}/`, {
             method: 'POST',
             headers: {
@@ -108,14 +121,13 @@ document.querySelectorAll('.reaction-btn').forEach(btn => {
         })
         .then(res => res.json())
         .then(data => {
-            if (data.status === 'added') {
-                countElem.innerText = parseInt(countElem.innerText) + 1;
-                this.style.color = 'var(--accent)';
-                this.style.transform = 'scale(1.2)';
-                setTimeout(() => this.style.transform = 'scale(1)', 200);
-            } else if (data.status === 'removed') {
-                countElem.innerText = Math.max(0, parseInt(countElem.innerText) - 1);
-                this.style.color = 'var(--text-muted)';
+            if (data.status === 'added' || data.status === 'removed') {
+                countElem.innerText = data.count;
+                if (data.status === 'added') {
+                    this.style.color = 'var(--accent)';
+                } else {
+                    this.style.color = 'var(--text-muted)';
+                }
             }
         });
     });

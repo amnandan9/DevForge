@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Admin Dashboard - DevForge{% endblock %}
 
 {% block content %}
@@ -24,8 +25,8 @@
                 <tr style="background: var(--bg-surface); border-radius: 12px; box-shadow: var(--shadow-sm);">
                     <td style="padding: 16px; border: none; vertical-align: middle;">
                         <div style="display: flex; align-items: center; gap: 12px;">
-                            <div class="df-avatar" style="width: 32px; height: 32px; font-size: 14px; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
-                                {{ u.username|first|upper }}
+                            <div class="df-avatar" style="width: 32px; height: 32px; font-size: 14px; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; border-radius: 8px; overflow: hidden;">
+                                {% if u.avatar %}<img src="{{ u.avatar.url }}" style="width:100%; height:100%; object-fit:cover;">{% else %}{{ u.username|first|upper }}{% endif %}
                             </div>
                             <span style="font-weight: 700; color: var(--text-bright);">{{ u.username }}</span>
                         </div>
@@ -72,11 +73,14 @@
 <script>
     function toggleAdjust(username) {
         const row = document.getElementById('adjust-' + username);
-        row.style.display = row.style.display === 'none' ? 'table-row' : 'none';
+        const isOpening = row.style.display === 'none';
+        row.style.display = isOpening ? 'table-row' : 'none';
         
-        // Re-trigger heatmap layout if needed
-        if (row.style.display === 'table-row') {
-            window.dispatchEvent(new Event('resize'));
+        if (isOpening) {
+            // Re-initialize heatmaps for the newly visible container
+            if (typeof initHeatmaps === 'function') {
+                initHeatmaps();
+            }
         }
     }
 </script>

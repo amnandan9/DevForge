@@ -70,4 +70,18 @@ class SiteReview(models.Model):
 
     class Meta:
         ordering = ['-upvotes', '-created_at']
+    
+class Suggestion(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='suggestions')
+    title = models.CharField(max_length=200)
+    content = models.TextField()
+    upvotes = models.ManyToManyField(User, related_name='suggestion_votes', blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def vote_count(self):
+        return self.upvotes.count()
+
+    class Meta:
+        ordering = ['-created_at']
 

@@ -7,9 +7,12 @@ function initHeatmaps() {
     const containers = document.querySelectorAll('.df-heatmap-container');
     
     containers.forEach(container => {
+        if (container.dataset.heatmapLoaded) return;
+        
         const username = container.dataset.username;
         if (!username) return;
 
+        container.dataset.heatmapLoaded = "true";
         // Show loading state
         container.innerHTML = '<p style="color:var(--text-muted);font-size:12px;text-align:center;width:100%;">Loading activity graph...</p>';
 

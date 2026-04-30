@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load snippet_extras %}
+{% load log_extras %}
 {% block title %}{{ snippet.title }} - DevForge{% endblock %}
 
 {% block breadcrumbs %}
@@ -145,6 +146,12 @@
     document.querySelectorAll('.snip-react').forEach(btn => {
         btn.addEventListener('click', function() {
             const type = this.getAttribute('data-type');
+            const countSpan = this.querySelector('.count');
+            
+            // Instant animation
+            this.style.transform = 'scale(1.2)';
+            setTimeout(() => this.style.transform = 'scale(1)', 200);
+
             fetch("{% url 'snippet_reaction_api' snippet.pk %}", {
                 method: 'POST',
                 headers: {
@@ -156,15 +163,7 @@
             .then(res => res.json())
             .then(data => {
                 if (data.status === 'added' || data.status === 'removed') {
-                    // Simple refresh of counts or just update this one
-                    // For now, let's just refresh the count for this specific button
-                    const countSpan = this.querySelector('.count');
-                    let currentCount = parseInt(countSpan.innerText);
-                    countSpan.innerText = data.status === 'added' ? currentCount + 1 : currentCount - 1;
-                    
-                    this.style.transform = 'scale(1.2)';
-                    setTimeout(() => this.style.transform = 'scale(1)', 200);
-                    
+                    countSpan.innerText = data.count;
                     if (data.status === 'added') {
                         this.style.borderColor = 'var(--accent)';
                         this.style.color = 'var(--accent)';

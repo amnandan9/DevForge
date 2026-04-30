@@ -1,87 +1,88 @@
 {% extends 'base.html' %}
 {% block title %}BuildBoard - DevForge{% endblock %}
 
-{% block breadcrumbs %}
-<div style="font-size: 14px; font-weight: 500; color: var(--text-muted);">
-    BuildBoard / <span style="color: var(--text-bright);">{% if tab == 'collab' %}Collaboration Opportunities{% else %}Trending Projects{% endif %}</span>
-</div>
-{% endblock %}
+{% block breadcrumbs %}{% endblock %}
 
 {% block content %}
-<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
-    <h2 style="font-size: 20px; font-weight: 800; color: var(--text-bright);">
-        {% if tab == 'collab' %}Open for Collaboration{% else %}Trending Projects{% endif %}
-    </h2>
-    <a href="{% url 'new_project' %}" class="df-btn df-btn-primary">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:32px; flex-wrap: wrap; gap: 20px;">
+    <div>
+        <h2 style="font-size: 24px; font-weight: 800; color: var(--text-bright); margin-bottom: 4px;">
+            {% if tab == 'collab' %}Collaboration Opportunities{% else %}Trending Projects{% endif %}
+        </h2>
+        <p style="font-size: 14px; color: var(--text-muted);">Explore what the community is building.</p>
+    </div>
+
+    <div class="df-search-wrapper" style="flex: 1; max-width: 500px; margin: 0 auto;">
+        <form action="." method="GET">
+            <input type="text" name="q" value="{{ query|default:'' }}" class="df-input df-search-input" placeholder="Search projects, stack, or owners...">
+            <span class="df-search-icon">🔍</span>
+        </form>
+    </div>
+
+    <a href="{% url 'new_project' %}" class="df-btn df-btn-primary" style="padding: 10px 24px;">
         <span>🚀</span> Post Project
     </a>
 </div>
 
-<div style="display:flex; flex-direction:column; gap:12px;">
+<div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px;">
     {% for project in projects %}
-    <div class="df-card df-card-hover" style="padding: 0; display: flex; overflow: hidden; align-items: stretch; cursor: pointer;" onclick="if(!event.target.closest('button') && !event.target.closest('a')) window.location='{% url 'project_detail' project.pk %}'">
-        <!-- Project Icon/Thumbnail -->
-        <div style="width: 140px; background: linear-gradient(135deg, var(--accent), var(--success)); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-            <div style="font-size: 48px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));">
-                {% if project.stage == 'idea' %}💡{% elif project.stage == 'mvp' %}🛠️{% else %}🚀{% endif %}
+    <div class="df-card df-card-hover" style="padding: 0; display: flex; flex-direction: column; overflow: hidden; cursor: pointer;" onclick="if(!event.target.closest('button') && !event.target.closest('a')) window.location='{% url 'project_detail' project.pk %}'">
+        <!-- Project Thumbnail -->
+        <div style="height: 180px; background: var(--bg-deep); display: flex; align-items: center; justify-content: center; position: relative; border-bottom: 1px solid var(--border);">
+            {% if project.thumbnail %}
+                <img src="{{ project.thumbnail.url }}" style="width: 100%; height: 100%; object-fit: cover;">
+            {% else %}
+                <div style="font-size: 48px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3));">
+                    {% if project.stage == 'idea' %}💡{% elif project.stage == 'mvp' %}🛠️{% else %}🚀{% endif %}
+                </div>
+            {% endif %}
+            <div style="position: absolute; top: 12px; right: 12px;">
+                <span class="df-badge" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); border-color: rgba(255,255,255,0.1); color: white;">{{ project.get_stage_display|upper }}</span>
             </div>
         </div>
 
-        <div style="padding: 24px; flex: 1; display: flex; flex-direction: column; justify-content: center;">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
-                <a href="{% url 'project_detail' project.pk %}" style="font-size: 20px; font-weight: 800; color: var(--text-bright); text-decoration: none;">{{ project.title }}</a>
-                <div style="display: flex; gap: 8px; align-items: center;">
-                    {% if project.repo_link %}
-                    <a href="{{ project.repo_link }}" target="_blank" class="df-btn df-btn-secondary" style="padding: 4px 8px; font-size: 11px;">GitHub</a>
-                    {% endif %}
-                    {% if project.demo_link %}
-                    <a href="{{ project.demo_link }}" target="_blank" class="df-btn df-btn-primary" style="padding: 4px 8px; font-size: 11px;">Demo</a>
-                    {% endif %}
-                    {% if project.looking_for_collab %}
-                    <span class="df-badge" style="background: var(--accent-muted); color: var(--accent); border-color: var(--accent); font-weight: 800;">
-                        🤝 COLLAB
-                    </span>
-                    {% endif %}
+        <div style="padding: 20px; flex: 1; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; gap: 12px;">
+                <h3 style="font-size: 18px; font-weight: 700; color: var(--text-bright); margin: 0; line-height: 1.3;">{{ project.title }}</h3>
+                <div style="display: flex; gap: 8px; flex-shrink: 0;">
+                    <div class="vote-count" data-project-id="{{ project.pk }}" style="font-size: 14px; font-weight: 800; color: {% if project.vote_count > 0 %}var(--success){% elif project.vote_count < 0 %}var(--danger){% else %}var(--text-muted){% endif %};">▲ {{ project.vote_count }}</div>
                 </div>
             </div>
             
-            <p style="font-size: 15px; color: var(--text-main); line-height: 1.5; margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+            <p style="font-size: 14px; color: var(--text-main); line-height: 1.5; margin-bottom: 20px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 1;">
                 {{ project.description }}
             </p>
 
-            <div style="display: flex; align-items: center; gap: 16px; font-size: 13px; color: var(--text-muted);">
-                <div style="display: flex; align-items: center; gap: 6px;">
-                    <div class="df-avatar" style="width: 20px; height: 20px; font-size: 10px; color: white; background: linear-gradient(135deg, var(--accent), var(--success)); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border-muted);">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <div class="df-avatar" style="width: 24px; height: 24px; font-size: 11px; color: white; background: var(--accent); display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 6px;">
                         {% if project.owner.avatar %}<img src="{{ project.owner.avatar.url }}" style="width:100%; height:100%; object-fit: cover;">{% else %}{{ project.owner.username|first|upper }}{% endif %}
                     </div>
-                    <a href="{% url 'profile' project.owner.username %}" style="font-weight: 600; color: var(--text-main); text-decoration: none; hover: text-decoration: underline;">{{ project.owner.username }}</a>
+                    <span style="font-size: 13px; font-weight: 600; color: var(--text-muted);">{{ project.owner.username }}</span>
                 </div>
-                <span>•</span>
-                <span class="df-badge" style="font-size: 10px; padding: 2px 6px;">{{ project.get_stage_display|upper }}</span>
-                <div style="margin-left: auto; display: flex; gap: 6px;">
-                    {% for tag in project.tags.split %}
-                    <span class="df-tag">#{{ tag }}</span>
-                    {% endfor %}
+                
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    {% if project.looking_for_collab %}
+                    <span style="font-size: 14px;" title="Looking for collaboration">🤝</span>
+                    {% endif %}
+                    {% if project.reaction_count > 0 %}
+                    <span style="font-size: 13px; color: var(--accent); font-weight: 700;">❤️ {{ project.reaction_count }}</span>
+                    {% endif %}
                 </div>
             </div>
         </div>
 
-        <!-- Vote Section -->
-        <div style="width: 100px; border-left: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg-surface-hover);">
-            <button class="project-vote-btn" data-project-id="{{ project.pk }}" style="background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 8px 16px; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: all 0.2s;">
-                <span style="font-size: 18px; color: var(--text-muted);">▲</span>
-                <span class="vote-count" style="font-size: 18px; font-weight: 800; color: var(--text-bright);">{{ project.vote_count }}</span>
-            </button>
-            {% if project.reaction_count > 0 %}
-            <div style="font-size: 11px; color: var(--accent); font-weight: 700; margin-top: 8px;">❤️ {{ project.reaction_count }}</div>
-            {% endif %}
+        <!-- Hover Vote Quick Actions -->
+        <div class="card-actions" style="display: flex; border-top: 1px solid var(--border); background: var(--bg-surface-hover);">
+            <button class="vote-action" data-project-id="{{ project.pk }}" data-type="1" style="flex: 1; padding: 10px; background: none; border: none; color: var(--text-muted); cursor: pointer; border-right: 1px solid var(--border); transition: all 0.2s;" onmouseover="this.style.color='var(--success)'; this.style.background='rgba(63, 185, 80, 0.1)'" onmouseout="this.style.color='var(--text-muted)'; this.style.background='none'">Upvote</button>
+            <button class="vote-action" data-project-id="{{ project.pk }}" data-type="-1" style="flex: 1; padding: 10px; background: none; border: none; color: var(--text-muted); cursor: pointer; transition: all 0.2s;" onmouseover="this.style.color='var(--danger)'; this.style.background='rgba(248, 81, 73, 0.1)'" onmouseout="this.style.color='var(--text-muted)'; this.style.background='none'">Downvote</button>
         </div>
     </div>
     {% empty %}
-    <div style="text-align: center; padding: 80px 32px;">
+    <div style="grid-column: 1 / -1; text-align: center; padding: 80px 32px;">
         <div style="font-size: 64px; margin-bottom: 24px;">🚀</div>
         <h3 style="font-size: 22px; color: var(--text-bright); margin-bottom: 12px;">The BuildBoard is quiet...</h3>
-        <p style="color: var(--text-muted); margin-bottom: 32px; font-size: 16px;">Be the first to launch your amazing project and find collaborators!</p>
+        <p style="color: var(--text-muted); margin-bottom: 32px; font-size: 16px;">Be the first to launch your amazing project!</p>
         <a href="{% url 'new_project' %}" class="df-btn df-btn-primary" style="padding: 12px 32px; font-size: 16px;">Post Your Project</a>
     </div>
     {% endfor %}
@@ -90,29 +91,38 @@
 
 {% block scripts %}
 <script>
-document.querySelectorAll('.project-vote-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-        const projectId = this.getAttribute('data-project-id');
-        const countElem = this.querySelector('.vote-count');
-        
-        fetch(`/board/${projectId}/vote/`, {
-            method: 'POST',
-            headers: {
-                'X-CSRFToken': '{{ csrf_token }}',
-                'Content-Type': 'application/json'
-            }
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.status === 'voted' || data.status === 'unvoted') {
-                countElem.innerText = data.count;
-                this.style.borderColor = data.status === 'voted' ? 'var(--accent)' : 'var(--border)';
-                this.style.transform = 'scale(1.1)';
-                setTimeout(() => this.style.transform = 'scale(1)', 200);
-            }
+    document.querySelectorAll('.vote-action').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const projectId = this.getAttribute('data-project-id');
+            const vType = parseInt(this.getAttribute('data-type'));
+            const countElem = document.querySelector(`.vote-count[data-project-id="${projectId}"]`);
+            
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => this.style.transform = 'scale(1)', 100);
+
+            let currentVal = parseInt(countElem.innerText.replace('▲ ', ''));
+            countElem.innerText = `▲ ${currentVal + vType}`;
+
+            fetch(`/board/${projectId}/vote/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ vote_type: vType })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status) {
+                    countElem.innerText = `▲ ${data.count}`;
+                    countElem.style.color = data.count > 0 ? 'var(--success)' : (data.count < 0 ? 'var(--danger)' : 'var(--text-muted)');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                countElem.innerText = `▲ ${currentVal}`;
+            });
         });
     });
-});
 </script>
 {% endblock %}
-

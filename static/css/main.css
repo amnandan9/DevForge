@@ -146,7 +146,27 @@ a:hover {
 }
 
 @media (max-width: 900px) {
+    .df-search-wrapper {
+        max-width: 100% !important;
+        order: 2;
+    }
+    
     .m-header-nav { display: none; }
+    
+    .df-grid-2-1, .df-grid-4-col {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+
+    .df-hero-content {
+        flex-direction: column !important;
+        text-align: center;
+    }
+    
+    .df-hero-stats {
+        width: 100% !important;
+        text-align: center !important;
+    }
 }
 
 .m-main {
@@ -186,18 +206,51 @@ a:hover {
     margin: 0 auto;
 }
 
-.df-form-group {
-    margin-bottom: 24px;
+.df-search-wrapper {
+    position: relative;
+    width: 100%;
 }
 
-.df-label, label {
-    display: block !important;
-    font-size: 13px !important;
-    font-weight: 700 !important;
-    color: var(--text-muted) !important;
-    margin-bottom: 8px !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.05em !important;
+.df-search-icon {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 44px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 14px;
+    pointer-events: none;
+}
+
+.df-search-input {
+    padding-left: 40px !important;
+    border-radius: 40px !important;
+    height: 42px !important; /* Fixed height for better alignment */
+}
+
+/* Footer Centering */
+footer div {
+    justify-content: center !important;
+    text-align: center;
+}
+
+/* Center layout for auth pages */
+.auth-layout .m-content-grid {
+    grid-template-columns: 1fr;
+    justify-content: center;
+}
+
+.auth-layout .m-content {
+    max-width: 500px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.auth-layout .m-right-panel {
+    display: none;
 }
 
 .df-input, .df-textarea, .df-select, 
@@ -306,9 +359,9 @@ a:hover {
 }
 
 .df-card-hover:hover {
-    border-color: var(--accent);
     transform: translateY(-6px);
-    box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 20px rgba(88, 166, 255, 0.1);
+    border-color: var(--accent);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.3), 0 0 0 1px var(--accent-muted);
 }
 
 .df-card::after {
@@ -320,7 +373,7 @@ a:hover {
     transition: 0.5s;
 }
 
-.df-card:hover::after {
+.df-card-hover:hover::after {
     left: 100%;
 }
 
