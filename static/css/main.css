@@ -405,13 +405,36 @@ pre, code {
     .m-main { padding-bottom: 80px; }
     
     .df-card {
-        padding: 16px;
+        padding: 16px !important;
+        flex-direction: column !important;
     }
     
-    #heatmap-container {
+    /* Handle project board cards */
+    [style*="display: flex"][style*="align-items: stretch"] {
+        flex-direction: column !important;
+    }
+    
+    [style*="width: 140px"] {
+        width: 100% !important;
+        height: 100px !important;
+        border-bottom: 1px solid var(--border) !important;
+    }
+    
+    [style*="width: 100px"] {
+        width: 100% !important;
+        height: auto !important;
+        border-left: none !important;
+        border-top: 1px solid var(--border) !important;
+        flex-direction: row !important;
+        padding: 12px !important;
+        gap: 16px !important;
+    }
+
+    #heatmap-container, .df-heatmap-container {
         overflow-x: auto;
         justify-content: flex-start !important;
         padding: 10px !important;
+        display: block !important;
     }
 
     /* Fix for profile stats grid */
@@ -422,6 +445,10 @@ pre, code {
     /* Fix for 2-column contribution sections */
     [style*="grid-template-columns: 2fr 1fr"] {
         grid-template-columns: 1fr !important;
+    }
+    
+    .m-header {
+        padding: 0 16px !important;
     }
 }
 

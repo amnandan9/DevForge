@@ -43,6 +43,9 @@
                 <span style="display: flex; align-items: center; gap: 6px;">
                     <span>📅</span> Joined {{ user_profile.date_joined|date:"M Y" }}
                 </span>
+                <span style="display: flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 700;">
+                    <span>🛡️</span> Platform by <a href="https://github.com/amnandan9" target="_blank" style="color: var(--accent); text-decoration: underline;">Nandan A M</a>
+                </span>
             </div>
         </div>
         
@@ -76,7 +79,7 @@
     <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 32px;">
         <div>
             <h2 style="font-size: 18px; font-weight: 700; color: var(--text-bright); margin-bottom: 16px;">Activity Heatmap</h2>
-            <div class="df-card" id="heatmap-container" data-username="{{ user_profile.username }}" style="min-height: 200px; display: flex; align-items: center; justify-content: center; position: relative;">
+            <div class="df-card df-heatmap-container" data-username="{{ user_profile.username }}" style="min-height: 200px; display: flex; align-items: center; justify-content: center; position: relative;">
                 <p style="color: var(--text-muted);">Loading activity graph...</p>
                 {% if user.is_superuser %}
                 <div style="position: absolute; bottom: 10px; right: 10px;">

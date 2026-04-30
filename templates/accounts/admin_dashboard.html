@@ -39,6 +39,8 @@
                 </tr>
                 <tr id="adjust-{{ u.username }}" style="display: none;">
                     <td colspan="5" style="padding: 16px; border: none; background: rgba(155, 89, 182, 0.05); border-radius: 8px;">
+                        <div class="df-heatmap-container" data-username="{{ u.username }}" style="margin-bottom: 24px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;"></div>
+                        
                         <form action="{% url 'admin_adjust_heatmap' u.username %}" method="POST" style="display: flex; gap: 16px; align-items: flex-end;">
                             {% csrf_token %}
                             <div style="flex: 1;">
@@ -59,10 +61,16 @@
     </div>
 </div>
 
+<script src="{% static 'js/heatmap.js' %}"></script>
 <script>
     function toggleAdjust(username) {
         const row = document.getElementById('adjust-' + username);
         row.style.display = row.style.display === 'none' ? 'table-row' : 'none';
+        
+        // Re-trigger heatmap layout if needed
+        if (row.style.display === 'table-row') {
+            window.dispatchEvent(new Event('resize'));
+        }
     }
 </script>
 {% endblock %}
