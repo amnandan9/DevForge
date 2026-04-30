@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Terminal - DevForge{% endblock %}
+
+{% block breadcrumbs %}
+<div style="font-size: 14px; font-weight: 500; color: var(--text-muted);">
+    Tools / <span style="color: var(--text-bright);">Terminal</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="df-card" style="padding: 0; background: #0c0c0c; border-color: var(--accent); overflow: hidden; box-shadow: 0 0 30px rgba(155, 89, 182, 0.2);">
+    <!-- Terminal Header -->
+    <div style="background: #1e1e1e; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #333;">
+        <div style="display: flex; gap: 8px;">
+            <div style="width: 12px; height: 12px; border-radius: 50%; background: #ff5f56;"></div>
+            <div style="width: 12px; height: 12px; border-radius: 50%; background: #ffbd2e;"></div>
+            <div style="width: 12px; height: 12px; border-radius: 50%; background: #27c93f;"></div>
+        </div>
+        <div style="color: #888; font-size: 12px; font-family: var(--font-code);">devforge -- bash</div>
+        <div style="width: 40px;"></div>
+    </div>
+
+    <!-- Terminal Body -->
+    <div id="terminal-container" style="height: 500px; padding: 20px; font-family: var(--font-code); font-size: 14px; line-height: 1.5; overflow-y: auto; color: #fff;">
+        <div style="color: var(--accent); margin-bottom: 10px;">Welcome to DevForge CLI v1.0.0</div>
+        <div style="color: #888; margin-bottom: 20px;">Type 'help' to see available commands.</div>
+        
+        <div id="terminal-output"></div>
+        
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="color: var(--accent); font-weight: 700;">{{ user.username }}@devforge:~$</span>
+            <input type="text" id="terminal-input" autofocus 
+                   style="background: transparent; border: none; outline: none; color: #fff; font-family: inherit; font-size: inherit; flex: 1; padding: 0;">
+        </div>
+    </div>
+</div>
+
+<style>
+    #terminal-container::-webkit-scrollbar {
+        width: 8px;
+    }
+    #terminal-container::-webkit-scrollbar-track {
+        background: #0c0c0c;
+    }
+    #terminal-container::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 4px;
+    }
+    #terminal-container::-webkit-scrollbar-thumb:hover {
+        background: var(--accent);
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const input = document.getElementById('terminal-input');
+    const output = document.getElementById('terminal-output');
+    const container = document.getElementById('terminal-container');
+
+    container.addEventListener('click', () => input.focus());
+
+    input.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            const command = this.value.trim();
+            this.value = '';
+            
+            // Append the prompt and command to output
+            const cmdLine = document.createElement('div');
+            cmdLine.innerHTML = `<span style="color: var(--accent); font-weight: 700;">{{ user.username }}@devforge:~$</span> <span style="color: #fff;">${command}</span>`;
+            output.appendChild(cmdLine);
+
+            if (command.toLowerCase() === 'clear') {
+                output.innerHTML = '';
+                return;
+            }
+
+            // Call API
+            fetch('{% url "terminal_api" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ command: command })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.output) {
+                    const resultLine = document.createElement('div');
+                    resultLine.style.whiteSpace = 'pre-wrap';
+                    resultLine.style.color = '#ccc';
+                    resultLine.style.margin = '4px 0 12px 0';
+                    resultLine.innerText = data.output;
+                    output.appendChild(resultLine);
+                }
+                container.scrollTop = container.scrollHeight;
+            })
+            .catch(err => {
+                const errLine = document.createElement('div');
+                errLine.style.color = 'var(--danger)';
+                errLine.innerText = 'Connection error.';
+                output.appendChild(errLine);
+            });
+        }
+    });
+</script>
+{% endblock %}

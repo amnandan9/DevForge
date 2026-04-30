@@ -108,3 +108,42 @@ def admin_adjust_heatmap(request, username):
         
     return redirect('profile', username=username)
 
+@login_required
+def terminal_view(request):
+    return render(request, 'accounts/terminal.html')
+
+@login_required
+def terminal_command_api(request):
+    import os
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            command = data.get('command', '').strip().lower()
+        except:
+            return JsonResponse({'output': 'Error parsing command'}, status=400)
+
+        output = ""
+        if command == 'help':
+            output = "Available commands: help, whoami, reputation, ls, clear, date, projects, snippets"
+        elif command == 'whoami':
+            output = request.user.username
+        elif command == 'reputation':
+            output = f"Current Reputation: {request.user.reputation}"
+        elif command == 'ls':
+            output = "accounts/  logs/  projects/  reviews/  snippets/  manage.py  requirements.txt"
+        elif command == 'date':
+            output = timezone.now().strftime('%Y-%m-%d %H:%M:%S')
+        elif command == 'projects':
+            projects = Project.objects.filter(owner=request.user)
+            output = "\n".join([f"- {p.title} ({p.stage})" for p in projects]) or "No projects found."
+        elif command == 'snippets':
+            snippets = Snippet.objects.filter(user=request.user)
+            output = "\n".join([f"- {s.title} ({s.language})" for s in snippets]) or "No snippets found."
+        elif command == '':
+            output = ""
+        else:
+            output = f"Command not found: {command}. Type 'help' for available commands."
+
+        return JsonResponse({'output': output, 'prompt': f"{request.user.username}@devforge:~$ "})
+    return JsonResponse({'error': 'Method not allowed'}, status=405)
+
