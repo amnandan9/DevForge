@@ -12,5 +12,6 @@ urlpatterns = [
     path('settings/', views.settings_view, name='settings'),
     path('help/', views.help_view, name='help'),
     path('site-review/submit/', views.submit_site_review_view, name='submit_site_review'),
+    path('admin/heatmap/<str:username>/', views.admin_adjust_heatmap, name='admin_adjust_heatmap'),
 ]
 

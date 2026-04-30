@@ -84,3 +84,27 @@ def submit_site_review_view(request):
             messages.success(request, "Thank you for your review!")
     return redirect('profile', username=request.user.username)
 
+@login_required
+def admin_adjust_heatmap(request, username):
+    if not request.user.is_superuser:
+        messages.error(request, "Only superusers can adjust activity.")
+        return redirect('profile', username=username)
+    
+    user_to_adjust = get_object_or_404(User, username=username)
+    if request.method == 'POST':
+        from logs.models import DevLog
+        content = request.POST.get('content', 'Admin Adjustment')
+        mood = request.POST.get('mood', 'activity')
+        hours = request.POST.get('hours', 1.0)
+        
+        DevLog.objects.create(
+            user=user_to_adjust,
+            content=content,
+            mood=mood,
+            hours=hours,
+            tags='admin,adjustment'
+        )
+        messages.success(request, f"Added activity for {username}")
+        
+    return redirect('profile', username=username)
+
