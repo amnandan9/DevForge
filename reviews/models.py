@@ -2,11 +2,26 @@ from django.db import models
 from django.conf import settings
 
 class Submission(models.Model):
-    STATUS_CHOICES = [('open', 'Open'), ('resolved', 'Resolved')]
+    TICKET_TYPES = [
+        ('bug', 'Bug'),
+        ('feature', 'Feature'),
+        ('task', 'Task'),
+        ('question', 'Question')
+    ]
+    PRIORITIES = [
+        ('low', 'Low'),
+        ('medium', 'Medium'),
+        ('high', 'High'),
+        ('urgent', 'Urgent')
+    ]
+    STATUS_CHOICES = [('open', 'Open'), ('in_progress', 'In Progress'), ('resolved', 'Resolved')]
     submitter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='submissions')
     title = models.CharField(max_length=200)
-    code = models.TextField()
+    code = models.TextField(help_text="Single file content for review")
     language = models.CharField(max_length=50)
+    ticket_type = models.CharField(max_length=20, choices=TICKET_TYPES, default='bug')
+    priority = models.CharField(max_length=20, choices=PRIORITIES, default='medium')
+    assignee = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_tickets')
     bounty_points = models.IntegerField(default=0)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='open')
     created_at = models.DateTimeField(auto_now_add=True)
