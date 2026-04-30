@@ -83,7 +83,9 @@ def heatmap_data_view(request, username):
         date_str = log['created_at__date'].strftime('%Y-%m-%d')
         if date_str not in data:
             data[date_str] = {'hours': 0, 'reasons': []}
-        data[date_str]['hours'] += float(log['hours'])
+        hours_val = log['hours']
+        if hours_val is not None:
+            data[date_str]['hours'] += float(hours_val)
         if log['content']:
             data[date_str]['reasons'].append(log['content'])
         

@@ -15,6 +15,9 @@ def inbox_view(request):
     received_from = Message.objects.filter(recipient=request.user).values_list('sender', flat=True)
     
     chat_user_ids = set(list(sent_to) + list(received_from))
+    if request.user.id in chat_user_ids:
+        chat_user_ids.remove(request.user.id)
+        
     chat_users = User.objects.filter(id__in=chat_user_ids)
     
     return render(request, 'messaging/inbox.html', {'chat_users': chat_users})

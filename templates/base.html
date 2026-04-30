@@ -64,6 +64,9 @@
             {% endif %}
 
             <div style="display:flex; flex-direction:column; gap:8px;">
+                {% if user.is_superuser %}
+                <a href="{% url 'admin_dashboard' %}" class="m-sidebar-item {% if '/admin-dash/' in request.path %}active{% endif %}" style="border-left: 4px solid var(--accent);">🛠️ Admin Dashboard</a>
+                {% endif %}
                 <a href="/" class="m-sidebar-item {% if request.path == '/' %}active{% endif %}">📅 DevLog Activity</a>
                 <a href="/vault/" class="m-sidebar-item {% if '/vault/' in request.path %}active{% endif %}">📦 CodeVault Library</a>
                 <a href="/messages/" class="m-sidebar-item {% if '/messages/' in request.path %}active{% endif %}">

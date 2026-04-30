@@ -106,7 +106,9 @@ def admin_adjust_heatmap(request, username):
         )
         messages.success(request, f"Added activity for {username}")
         
-    return redirect('profile', username=username)
+        if 'admin-dash' in request.META.get('HTTP_REFERER', ''):
+            return redirect('admin_dashboard')
+        return redirect('profile', username=username)
 
 @login_required
 def terminal_view(request):
@@ -147,3 +149,11 @@ def terminal_command_api(request):
         return JsonResponse({'output': output, 'prompt': f"{request.user.username}@devforge:~$ "})
     return JsonResponse({'error': 'Method not allowed'}, status=405)
 
+@login_required
+def superuser_dashboard(request):
+    if not request.user.is_superuser:
+        messages.error(request, "Access denied.")
+        return redirect('/')
+    
+    users = User.objects.all().order_by('-date_joined')
+    return render(request, 'accounts/admin_dashboard.html', {'all_users': users})

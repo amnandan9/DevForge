@@ -15,5 +15,6 @@ urlpatterns = [
     path('admin/heatmap/<str:username>/', views.admin_adjust_heatmap, name='admin_adjust_heatmap'),
     path('terminal/', views.terminal_view, name='terminal'),
     path('terminal/api/', views.terminal_command_api, name='terminal_api'),
+    path('admin-dash/', views.superuser_dashboard, name='admin_dashboard'),
 ]
 

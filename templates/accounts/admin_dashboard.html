@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard - DevForge{% endblock %}
+
+{% block content %}
+<div class="df-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+        <h1 style="font-size: 24px; font-weight: 800; color: var(--text-bright);">System Admin Dashboard</h1>
+        <span class="df-badge" style="background: var(--accent); color: white;">Superuser Access</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table" style="color: var(--text-main); border-collapse: separate; border-spacing: 0 8px;">
+            <thead>
+                <tr style="color: var(--text-muted); font-size: 13px; text-transform: uppercase;">
+                    <th>User</th>
+                    <th>Joined</th>
+                    <th>Reputation</th>
+                    <th>Streak</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in all_users %}
+                <tr style="background: rgba(255,255,255,0.02); border-radius: 8px;">
+                    <td style="padding: 16px; border: none; vertical-align: middle;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div class="df-avatar" style="width: 32px; height: 32px; font-size: 14px; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center;">
+                                {{ u.username|first|upper }}
+                            </div>
+                            <span style="font-weight: 700; color: var(--text-bright);">{{ u.username }}</span>
+                        </div>
+                    </td>
+                    <td style="padding: 16px; border: none; vertical-align: middle;">{{ u.date_joined|date:"M d, Y" }}</td>
+                    <td style="padding: 16px; border: none; vertical-align: middle;">{{ u.reputation }}</td>
+                    <td style="padding: 16px; border: none; vertical-align: middle;">{{ u.current_streak }}d</td>
+                    <td style="padding: 16px; border: none; vertical-align: middle;">
+                        <button onclick="toggleAdjust('{{ u.username }}')" class="df-btn df-btn-secondary" style="padding: 4px 12px; font-size: 12px;">Adjust Heatmap</button>
+                    </td>
+                </tr>
+                <tr id="adjust-{{ u.username }}" style="display: none;">
+                    <td colspan="5" style="padding: 16px; border: none; background: rgba(155, 89, 182, 0.05); border-radius: 8px;">
+                        <form action="{% url 'admin_adjust_heatmap' u.username %}" method="POST" style="display: flex; gap: 16px; align-items: flex-end;">
+                            {% csrf_token %}
+                            <div style="flex: 1;">
+                                <label style="display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Reason/Log Content</label>
+                                <input type="text" name="content" class="df-input" placeholder="Commit to project..." required>
+                            </div>
+                            <div style="width: 100px;">
+                                <label style="display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Hours</label>
+                                <input type="number" step="0.1" name="hours" class="df-input" value="1.0" required>
+                            </div>
+                            <button type="submit" class="df-btn df-btn-primary">Add Activity</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function toggleAdjust(username) {
+        const row = document.getElementById('adjust-' + username);
+        row.style.display = row.style.display === 'none' ? 'table-row' : 'none';
+    }
+</script>
+{% endblock %}
