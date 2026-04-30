@@ -96,14 +96,25 @@ def admin_adjust_heatmap(request, username):
         content = request.POST.get('content', 'Admin Adjustment')
         mood = request.POST.get('mood', 'activity')
         hours = request.POST.get('hours', 1.0)
+        date_str = request.POST.get('date')
         
-        DevLog.objects.create(
+        log = DevLog.objects.create(
             user=user_to_adjust,
             content=content,
             mood=mood,
             hours=hours,
             tags='admin,adjustment'
         )
+        if date_str:
+            from django.utils.dateparse import parse_date
+            parsed_date = parse_date(date_str)
+            if parsed_date:
+                # We need to set the time as well to avoid being stuck at midnight
+                from django.utils import timezone
+                import datetime
+                naive_datetime = datetime.datetime.combine(parsed_date, datetime.time(12, 0))
+                log.created_at = timezone.make_aware(naive_datetime)
+                log.save()
         messages.success(request, f"Added activity for {username}")
         
         if 'admin-dash' in request.META.get('HTTP_REFERER', ''):
