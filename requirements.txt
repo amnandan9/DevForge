@@ -4,3 +4,7 @@ mysqlclient
 django-crispy-forms
 python-dotenv
 whitenoise
+djangorestframework
+markdown
+rich
+requests
