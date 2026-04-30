@@ -46,7 +46,9 @@ document.addEventListener('DOMContentLoaded', function() {
             html += '<div style="display:flex; flex-direction:column; gap:4px;">';
             for (let d = 0; d < 7; d++) {
                 const dateStr = gridDate.toISOString().split('T')[0];
-                const hours = data[dateStr] || 0;
+                const dayData = data[dateStr] || {hours: 0, reasons: []};
+                const hours = dayData.hours;
+                const reasonsStr = dayData.reasons.length > 0 ? `\n- ${dayData.reasons.join('\n- ')}` : '';
                 
                 let color = 'var(--border-muted)';
                 if (hours > 0) {
@@ -59,7 +61,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const isFuture = gridDate > today;
                 const opacity = isFuture ? 0 : 1;
 
-                html += `<div title="${dateStr}: ${hours}h" style="width:11px; height:11px; border-radius:2px; background:${color}; opacity:${opacity}; cursor:pointer; border: 1px solid rgba(255,255,255,0.05);" onmouseover="this.style.outline='1px solid var(--accent)'" onmouseout="this.style.outline='none'"></div>`;
+                html += `<div title="${dateStr}: ${hours}h ${reasonsStr}" style="width:11px; height:11px; border-radius:2px; background:${color}; opacity:${opacity}; cursor:pointer; border: 1px solid rgba(255,255,255,0.05);" onmouseover="this.style.outline='1px solid var(--accent)'" onmouseout="this.style.outline='none'"></div>`;
                 
                 gridDate.setDate(gridDate.getDate() + 1);
             }

@@ -76,11 +76,15 @@ def weekly_digest_view(request, username):
 
 def heatmap_data_view(request, username):
     year_ago = timezone.now() - timedelta(days=365)
-    logs = DevLog.objects.filter(user__username=username, created_at__gte=year_ago).values('created_at__date', 'hours')
+    logs = DevLog.objects.filter(user__username=username, created_at__gte=year_ago).values('created_at__date', 'hours', 'content')
     
     data = {}
     for log in logs:
         date_str = log['created_at__date'].strftime('%Y-%m-%d')
-        data[date_str] = data.get(date_str, 0) + float(log['hours'])
+        if date_str not in data:
+            data[date_str] = {'hours': 0, 'reasons': []}
+        data[date_str]['hours'] += float(log['hours'])
+        if log['content']:
+            data[date_str]['reasons'].append(log['content'])
         
     return JsonResponse(data)
