@@ -66,6 +66,12 @@
             <div style="display:flex; flex-direction:column; gap:8px;">
                 <a href="/" class="m-sidebar-item {% if request.path == '/' %}active{% endif %}">📅 DevLog Activity</a>
                 <a href="/vault/" class="m-sidebar-item {% if '/vault/' in request.path %}active{% endif %}">📦 CodeVault Library</a>
+                <a href="/messages/" class="m-sidebar-item {% if '/messages/' in request.path %}active{% endif %}">
+                    💬 Private Messages
+                    {% if user.unread_messages_count > 0 %}
+                    <span style="background: var(--accent); color: white; border-radius: 10px; padding: 2px 6px; font-size: 10px; margin-left: 8px;">{{ user.unread_messages_count }}</span>
+                    {% endif %}
+                </a>
                 <a href="/review/" class="m-sidebar-item {% if '/review/' in request.path %}active{% endif %}">🔍 PeerReview Queue</a>
                 <a href="/board/" class="m-sidebar-item {% if '/board/' in request.path %}active{% endif %}">🚀 BuildBoard Trending</a>
                 <a href="{% url 'terminal' %}" class="m-sidebar-item {% if '/terminal/' in request.path %}active{% endif %}">⌨️ DevForge Terminal</a>

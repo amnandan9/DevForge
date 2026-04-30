@@ -14,6 +14,11 @@ class User(AbstractUser):
     def unread_notifications_count(self):
         return self.notifications.filter(is_read=False).count()
 
+    @property
+    def unread_messages_count(self):
+        from messaging.models import Message
+        return Message.objects.filter(recipient=self, is_read=False).count()
+
 class Badge(models.Model):
     user       = models.ForeignKey(User, on_delete=models.CASCADE, related_name='badges')
     name       = models.CharField(max_length=100)

@@ -45,4 +45,5 @@ urlpatterns = [
     path('review/', include('reviews.urls')),
     path('board/', include('projects.urls')),
     path('api-token-auth/', obtain_auth_token, name='api_token_auth'),
+    path('messages/', include('messaging.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

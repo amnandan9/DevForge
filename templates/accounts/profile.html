@@ -26,6 +26,8 @@
                 <h1 style="font-size: 28px; font-weight: 800; color: var(--text-bright);">{{ user_profile.username }}</h1>
                 {% if user_profile == user %}
                 <a href="/accounts/settings/" class="df-btn df-btn-secondary" style="padding: 4px 12px; font-size: 12px; border-radius: 20px;">Edit Profile</a>
+                {% else %}
+                <a href="{% url 'chat_detail' user_profile.username %}" class="df-btn df-btn-primary" style="padding: 4px 12px; font-size: 12px; border-radius: 20px;">Message</a>
                 {% endif %}
             </div>
             
