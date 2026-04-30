@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'reviews',
     'projects',
     'reputation.apps.ReputationConfig',
+    'messaging',
 ]
 
 MIDDLEWARE = [
