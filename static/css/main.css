@@ -397,8 +397,32 @@ pre, code {
     .m-sidebar { display: none; }
     .m-mobile-bar { display: flex; }
     .m-nav { padding: 0 16px; }
-    .m-content-grid { padding: 16px; }
-    .m-main { padding-bottom: 64px; }
+    .m-content-grid { 
+        padding: 16px; 
+        grid-template-columns: 1fr !important;
+        gap: 16px;
+    }
+    .m-main { padding-bottom: 80px; }
+    
+    .df-card {
+        padding: 16px;
+    }
+    
+    #heatmap-container {
+        overflow-x: auto;
+        justify-content: flex-start !important;
+        padding: 10px !important;
+    }
+
+    /* Fix for profile stats grid */
+    [style*="grid-template-columns: repeat(4, 1fr)"] {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+    
+    /* Fix for 2-column contribution sections */
+    [style*="grid-template-columns: 2fr 1fr"] {
+        grid-template-columns: 1fr !important;
+    }
 }
 
 /* ─── Utilities ─── */
