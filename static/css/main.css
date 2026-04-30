@@ -548,3 +548,12 @@ pre, code {
 .mt-4 { margin-top: 1rem; }
 .mb-4 { margin-bottom: 1rem; }
 
+@media (max-width: 480px) {
+    .m-header { padding: 0 12px !important; }
+    .m-header-logo { font-size: 18px !important; }
+    .m-content { padding: 12px !important; }
+    .df-card { padding: 16px !important; }
+    h1 { font-size: 24px !important; }
+    h2 { font-size: 20px !important; }
+}
+

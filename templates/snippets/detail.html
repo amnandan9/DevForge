@@ -3,18 +3,14 @@
 {% load log_extras %}
 {% block title %}{{ snippet.title }} - DevForge{% endblock %}
 
-{% block breadcrumbs %}
-<div style="font-size: 14px; font-weight: 500; color: var(--text-muted);">
-    Vault / <a href="{% url 'vault_grid' %}" style="color: var(--text-muted);">Snippets</a> / <span style="color: var(--text-bright);">{{ snippet.title }}</span>
-</div>
-{% endblock %}
+{% block breadcrumbs %}{% endblock %}
 
 {% block right_panel %}
 <!-- Snippet Metadata & Actions -->
-<div class="df-card" style="background: #1A1A2E; border-color: rgba(255,255,255,0.05); border-radius: 16px;">
+<div class="df-card" style="background: #1A1A2E; border-color: rgba(255,255,255,0.05); border-radius: 16px; margin-bottom: 24px;">
     <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
-        <div class="df-avatar" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: white; background: linear-gradient(135deg, var(--accent), var(--success));">
-            {% if snippet.user.avatar %}<img src="{{ snippet.user.avatar.url }}" class="df-avatar" style="width:100%; height:100%;">{% else %}{{ snippet.user.username|first|upper }}{% endif %}
+        <div class="df-avatar" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: white; background: linear-gradient(135deg, var(--accent), var(--success)); border-radius: 8px; overflow: hidden;">
+            {% if snippet.user.avatar %}<img src="{{ snippet.user.avatar.url }}" style="width:100%; height:100%; object-fit: cover;">{% else %}{{ snippet.user.username|first|upper }}{% endif %}
         </div>
         <div>
             <div style="font-size: 14px; font-weight: 700; color: var(--text-bright);">{{ snippet.user.username }}</div>
@@ -22,9 +18,15 @@
         </div>
     </div>
     
-    <div style="margin-bottom: 24px;">
-        <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">Language</div>
-        <span class="df-badge" style="color: var(--accent); border-color: var(--accent-muted);">{{ snippet.language|upper }}</span>
+    <div style="margin-bottom: 24px; display: flex; gap: 12px; align-items: center;">
+        <div>
+            <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">Language</div>
+            <span class="df-badge" style="color: var(--accent); border-color: var(--accent-muted);">{{ snippet.language|upper }}</span>
+        </div>
+        <div>
+            <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">Lines</div>
+            <span class="df-badge">{{ snippet.line_count }}</span>
+        </div>
     </div>
 
     {% if snippet.tags %}
@@ -39,22 +41,21 @@
     {% endif %}
 
     <div style="display: flex; flex-direction: column; gap: 12px;">
-        <a href="{% url 'fork_snippet' snippet.pk %}" class="df-btn df-btn-secondary" style="width: 100%;">
+        <a href="{% url 'fork_snippet' snippet.pk %}" class="df-btn df-btn-primary" style="width: 100%; justify-content: center;">
             <span>🍴</span> Fork Snippet
         </a>
-        <button class="df-btn df-btn-secondary" style="width: 100%;" onclick="copyCode()">
+        <button class="df-btn df-btn-secondary" style="width: 100%; justify-content: center;" onclick="copyCode()">
             <span>📋</span> Copy Code
         </button>
     </div>
 
     <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border-muted);">
-        <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 12px;">Reactions</div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             {% with reactions=snippet.reactions.all %}
-            <button class="snip-react" data-type="heart" style="background: var(--bg-deep); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; cursor: pointer; color: var(--text-muted);">❤️ <span class="count">{{ reactions|filter_type:'heart'|length }}</span></button>
-            <button class="snip-react" data-type="unicorn" style="background: var(--bg-deep); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; cursor: pointer; color: var(--text-muted);">🦄 <span class="count">{{ reactions|filter_type:'unicorn'|length }}</span></button>
-            <button class="snip-react" data-type="clap" style="background: var(--bg-deep); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; cursor: pointer; color: var(--text-muted);">🙌 <span class="count">{{ reactions|filter_type:'clap'|length }}</span></button>
-            <button class="snip-react" data-type="idea" style="background: var(--bg-deep); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; cursor: pointer; color: var(--text-muted);">💡 <span class="count">{{ reactions|filter_type:'idea'|length }}</span></button>
+            <button class="snip-react" data-type="heart" style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 20px; padding: 6px 12px; cursor: pointer; color: var(--text-muted); transition: all 0.2s; display: flex; align-items: center; gap: 6px;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">❤️ <span class="count">{{ reactions|filter_type:'heart'|length }}</span></button>
+            <button class="snip-react" data-type="unicorn" style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 20px; padding: 6px 12px; cursor: pointer; color: var(--text-muted); transition: all 0.2s; display: flex; align-items: center; gap: 6px;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">🦄 <span class="count">{{ reactions|filter_type:'unicorn'|length }}</span></button>
+            <button class="snip-react" data-type="clap" style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 20px; padding: 6px 12px; cursor: pointer; color: var(--text-muted); transition: all 0.2s; display: flex; align-items: center; gap: 6px;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">🙌 <span class="count">{{ reactions|filter_type:'clap'|length }}</span></button>
+            <button class="snip-react" data-type="idea" style="background: var(--bg-surface); border: 1px solid var(--border); border-radius: 20px; padding: 6px 12px; cursor: pointer; color: var(--text-muted); transition: all 0.2s; display: flex; align-items: center; gap: 6px;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">💡 <span class="count">{{ reactions|filter_type:'idea'|length }}</span></button>
             {% endwith %}
         </div>
     </div>
@@ -64,11 +65,11 @@
 <div class="df-card" style="background: #1A1A2E; border-color: rgba(255,255,255,0.05); border-radius: 16px;">
     <h3 style="font-size: 14px; color: var(--text-bright); margin-bottom: 16px;">Version History</h3>
     <div style="display: flex; flex-direction: column; gap: 8px;">
-        <div style="padding: 8px; background: var(--accent-muted); border: 1px solid var(--accent); border-radius: 4px; font-size: 13px; color: var(--text-bright);">
+        <div style="padding: 10px; background: var(--accent-muted); border: 1px solid var(--accent); border-radius: 8px; font-size: 13px; color: var(--text-bright); font-weight: 600;">
             Latest Version (current)
         </div>
         {% for version in versions %}
-        <div style="padding: 8px; background: var(--bg-surface-hover); border: 1px solid var(--border); border-radius: 4px; font-size: 13px; color: var(--text-muted);">
+        <div style="padding: 10px; background: var(--bg-surface-hover); border: 1px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--text-muted); cursor: pointer;" onmouseover="this.style.borderColor='var(--text-muted)'" onmouseout="this.style.borderColor='var(--border)'">
             v{{ version.version_number }} • {{ version.created_at|date:"M d" }}
         </div>
         {% endfor %}
@@ -79,67 +80,99 @@
 
 {% block content %}
 <div style="margin-bottom: 32px;">
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
-        <div>
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; gap: 20px;">
+        <div style="flex: 1; min-width: 280px;">
             <h1 style="font-size: 28px; font-weight: 800; color: var(--text-bright); margin-bottom: 8px;">{{ snippet.title }}</h1>
             {% if snippet.forked_from %}
-            <div style="font-size: 14px; color: var(--text-muted);">
-                Forked from <a href="{% url 'snippet_detail' snippet.forked_from.pk %}" style="color: var(--accent);">{{ snippet.forked_from.title }}</a>
+            <div style="font-size: 14px; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
+                <span>🍴</span> Forked from <a href="{% url 'snippet_detail' snippet.forked_from.pk %}" style="color: var(--accent); font-weight: 600;">{{ snippet.forked_from.title }}</a>
             </div>
             {% endif %}
         </div>
-        <div style="text-align: right;">
-            <div id="stars-display" style="font-size: 20px; font-weight: 800; color: #00D4AA; cursor: pointer;">
-                <span onclick="rateSnippet(1)">★</span><span onclick="rateSnippet(2)">★</span><span onclick="rateSnippet(3)">★</span><span onclick="rateSnippet(4)">★</span><span onclick="rateSnippet(5)">★</span>
+        <div style="text-align: right; background: var(--bg-surface-hover); padding: 12px 20px; border-radius: 12px; border: 1px solid var(--border);">
+            <div id="stars-display" style="font-size: 22px; color: #7070A0; display: flex; gap: 4px; justify-content: flex-end; margin-bottom: 4px;">
+                {% for i in "12345" %}
+                <span onclick="rateSnippet({{ i }})" style="cursor: pointer; transition: all 0.2s;" onmouseover="highlightStars({{ i }})" onmouseout="resetStars()">★</span>
+                {% endfor %}
             </div>
-            <div style="font-size: 14px; font-weight: 800; color: #00D4AA; margin-top: 4px;" id="avg-rating-text">★ {{ avg_rating }}</div>
-            <div style="font-size: 11px; font-weight: 600; color: #7070A0; text-transform: uppercase;">Average Rating</div>
+            <div style="font-size: 14px; font-weight: 800; color: #00D4AA;" id="avg-rating-text">★ {{ avg_rating }}</div>
+            <div style="font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Average Rating</div>
         </div>
     </div>
 
     {% if snippet.description %}
     <div class="df-card" style="background: transparent; padding: 0; border: none; margin-bottom: 24px;">
-        <p style="font-size: 15px; color: var(--text-main); line-height: 1.6;">{{ snippet.description }}</p>
+        <p style="font-size: 16px; color: var(--text-main); line-height: 1.6;">{{ snippet.description }}</p>
     </div>
     {% endif %}
 
-    <div style="border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden; background: #000000; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
-        <div style="background: #1A1A2E; padding: 12px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center;">
+    <div style="border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden; background: #0d0d0f; box-shadow: 0 12px 40px rgba(0,0,0,0.5);">
+        <div style="background: #1A1A2E; padding: 14px 24px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center;">
             <div style="font-size: 12px; font-weight: 700; color: #A0A0C0; font-family: var(--font-code);">{{ snippet.title|slugify }}.{{ snippet.language }}</div>
-            <div style="display: flex; gap: 8px;">
-                <span style="font-size: 12px; color: #7070A0;">{{ snippet.line_count }} lines</span>
-            </div>
+            <button onclick="copyCode()" class="df-btn" style="padding: 4px 8px; font-size: 11px; background: rgba(255,255,255,0.05);">Copy</button>
         </div>
-        <pre style="margin: 0;"><code class="language-{{ snippet.language }}" id="snippetCode" style="padding: 32px; font-size: 15px; line-height: 1.7; border: none; color: #A8FFD8; background: transparent;">{{ snippet.code }}</code></pre>
+        <pre style="margin: 0; overflow-x: auto;"><code class="language-{{ snippet.language }}" id="snippetCode" style="padding: 24px; font-size: 14px; line-height: 1.7; border: none; color: #A8FFD8; background: transparent;">{{ snippet.code }}</code></pre>
     </div>
 </div>
 
+{% block scripts %}
 <script>
-    function rateSnippet(stars) {
+    const stars = document.querySelectorAll('#stars-display span');
+    let currentRating = {{ avg_rating|default:0 }};
+
+    function highlightStars(count) {
+        stars.forEach((s, idx) => {
+            s.style.color = idx < count ? '#00D4AA' : '#7070A0';
+        });
+    }
+
+    function resetStars() {
+        highlightStars(Math.round(currentRating));
+    }
+
+    resetStars();
+
+    function rateSnippet(count) {
+        // Optimistic UI
+        const avgText = document.getElementById('avg-rating-text');
+        const oldAvg = avgText.innerText;
+        avgText.innerText = '★ ' + count + '.0';
+        currentRating = count;
+        resetStars();
+
         fetch("{% url 'snippet_rate' snippet.pk %}", {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRFToken': '{{ csrf_token }}'
             },
-            body: JSON.stringify({ stars: stars })
+            body: JSON.stringify({ stars: count })
         })
         .then(res => res.json())
         .then(data => {
             if (data.status === 'rated') {
-                document.getElementById('avg-rating-text').innerText = '★ ' + data.avg;
-                // Subtle animation
+                avgText.innerText = '★ ' + data.avg;
+                currentRating = data.avg;
+                resetStars();
+                
                 const starsDisp = document.getElementById('stars-display');
-                starsDisp.style.transform = 'scale(1.2)';
+                starsDisp.style.transform = 'scale(1.1)';
                 setTimeout(() => starsDisp.style.transform = 'scale(1)', 200);
             }
+        })
+        .catch(err => {
+            avgText.innerText = oldAvg;
+            resetStars();
         });
     }
 
     function copyCode() {
         const code = document.getElementById('snippetCode').innerText;
         navigator.clipboard.writeText(code).then(() => {
-            alert('Code copied to clipboard!');
+            const copyBtn = event.target.closest('button');
+            const originalText = copyBtn.innerText;
+            copyBtn.innerText = 'Copied!';
+            setTimeout(() => copyBtn.innerText = originalText, 2000);
         });
     }
 
@@ -148,8 +181,7 @@
             const type = this.getAttribute('data-type');
             const countSpan = this.querySelector('.count');
             
-            // Instant animation
-            this.style.transform = 'scale(1.2)';
+            this.style.transform = 'scale(1.3)';
             setTimeout(() => this.style.transform = 'scale(1)', 200);
 
             fetch("{% url 'snippet_reaction_api' snippet.pk %}", {
@@ -167,9 +199,11 @@
                     if (data.status === 'added') {
                         this.style.borderColor = 'var(--accent)';
                         this.style.color = 'var(--accent)';
+                        this.style.background = 'var(--bg-surface-hover)';
                     } else {
                         this.style.borderColor = 'var(--border)';
                         this.style.color = 'var(--text-muted)';
+                        this.style.background = 'var(--bg-surface)';
                     }
                 }
             });
@@ -177,4 +211,4 @@
     });
 </script>
 {% endblock %}
-
+{% endblock %}
