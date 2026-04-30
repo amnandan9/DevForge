@@ -60,10 +60,21 @@
                 <p style="font-size: 15px; color: var(--text-main); margin: 16px 0; line-height: 1.6; white-space: pre-wrap;">{{ log.content }}</p>
                 {% endif %}
                 
-                <div style="display: flex; gap: 20px; align-items: center; padding-top: 16px; border-top: 1px solid var(--border-muted);">
-                    <button class="reaction-btn {% if user in log.reacted_users %}active{% endif %}" data-log-id="{{ log.pk }}" data-type="heart" style="background:transparent; border:none; cursor:pointer; font-size:14px; color:{% if user in log.reacted_users %}var(--accent){% else %}var(--text-muted){% endif %}; display:flex; align-items:center; gap:6px;">
-                        <span>❤️</span> <span class="count">{{ log.reactions.count }}</span>
+                <div style="display: flex; gap: 12px; align-items: center; padding-top: 16px; border-top: 1px solid var(--border-muted);">
+                    {% with reactions=log.reactions.all %}
+                    <button class="reaction-btn" data-log-id="{{ log.pk }}" data-type="heart" style="background:transparent; border:none; cursor:pointer; font-size:14px; color:{% if user in log.reacted_users %}var(--accent){% else %}var(--text-muted){% endif %}; display:flex; align-items:center; gap:6px;">
+                        <span>❤️</span> <span class="count">{{ reactions|filter_type:'heart'|length }}</span>
                     </button>
+                    <button class="reaction-btn" data-log-id="{{ log.pk }}" data-type="unicorn" style="background:transparent; border:none; cursor:pointer; font-size:14px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+                        <span>🦄</span> <span class="count">{{ reactions|filter_type:'unicorn'|length }}</span>
+                    </button>
+                    <button class="reaction-btn" data-log-id="{{ log.pk }}" data-type="clap" style="background:transparent; border:none; cursor:pointer; font-size:14px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+                        <span>🙌</span> <span class="count">{{ reactions|filter_type:'clap'|length }}</span>
+                    </button>
+                    <button class="reaction-btn" data-log-id="{{ log.pk }}" data-type="idea" style="background:transparent; border:none; cursor:pointer; font-size:14px; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
+                        <span>💡</span> <span class="count">{{ reactions|filter_type:'idea'|length }}</span>
+                    </button>
+                    {% endwith %}
                 </div>
             </div>
         </div>
@@ -100,6 +111,8 @@ document.querySelectorAll('.reaction-btn').forEach(btn => {
             if (data.status === 'added') {
                 countElem.innerText = parseInt(countElem.innerText) + 1;
                 this.style.color = 'var(--accent)';
+                this.style.transform = 'scale(1.2)';
+                setTimeout(() => this.style.transform = 'scale(1)', 200);
             } else if (data.status === 'removed') {
                 countElem.innerText = Math.max(0, parseInt(countElem.innerText) - 1);
                 this.style.color = 'var(--text-muted)';

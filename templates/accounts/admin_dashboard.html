@@ -9,53 +9,56 @@
     </div>
 
     <div class="table-responsive">
-        <table class="table" style="color: var(--text-main); border-collapse: separate; border-spacing: 0 8px;">
+        <table class="table" style="width: 100%; color: var(--text-main); border-collapse: separate; border-spacing: 0 8px;">
             <thead>
                 <tr style="color: var(--text-muted); font-size: 13px; text-transform: uppercase;">
-                    <th>User</th>
-                    <th>Joined</th>
-                    <th>Reputation</th>
-                    <th>Streak</th>
-                    <th>Actions</th>
+                    <th style="text-align: left; padding: 12px;">User</th>
+                    <th style="text-align: left; padding: 12px;">Joined</th>
+                    <th style="text-align: left; padding: 12px;">Reputation</th>
+                    <th style="text-align: left; padding: 12px;">Streak</th>
+                    <th style="text-align: right; padding: 12px;">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% for u in all_users %}
-                <tr style="background: rgba(255,255,255,0.02); border-radius: 8px;">
+                <tr style="background: var(--bg-surface); border-radius: 12px; box-shadow: var(--shadow-sm);">
                     <td style="padding: 16px; border: none; vertical-align: middle;">
                         <div style="display: flex; align-items: center; gap: 12px;">
-                            <div class="df-avatar" style="width: 32px; height: 32px; font-size: 14px; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center;">
+                            <div class="df-avatar" style="width: 32px; height: 32px; font-size: 14px; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
                                 {{ u.username|first|upper }}
                             </div>
                             <span style="font-weight: 700; color: var(--text-bright);">{{ u.username }}</span>
                         </div>
                     </td>
-                    <td style="padding: 16px; border: none; vertical-align: middle;">{{ u.date_joined|date:"M d, Y" }}</td>
-                    <td style="padding: 16px; border: none; vertical-align: middle;">{{ u.reputation }}</td>
-                    <td style="padding: 16px; border: none; vertical-align: middle;">{{ u.current_streak }}d</td>
-                    <td style="padding: 16px; border: none; vertical-align: middle;">
-                        <button onclick="toggleAdjust('{{ u.username }}')" class="df-btn df-btn-secondary" style="padding: 4px 12px; font-size: 12px;">Adjust Heatmap</button>
+                    <td style="padding: 16px; border: none; vertical-align: middle; color: var(--text-muted);">{{ u.date_joined|date:"M d, Y" }}</td>
+                    <td style="padding: 16px; border: none; vertical-align: middle; font-weight: 700; color: var(--reputation);">{{ u.reputation }}</td>
+                    <td style="padding: 16px; border: none; vertical-align: middle; color: var(--accent);">{{ u.current_streak }}d</td>
+                    <td style="padding: 16px; border: none; vertical-align: middle; text-align: right;">
+                        <button onclick="toggleAdjust('{{ u.username }}')" class="df-btn df-btn-secondary" style="padding: 6px 16px; font-size: 12px;">Manage Activity</button>
                     </td>
                 </tr>
                 <tr id="adjust-{{ u.username }}" style="display: none;">
-                    <td colspan="5" style="padding: 16px; border: none; background: rgba(155, 89, 182, 0.05); border-radius: 8px;">
-                        <div class="df-heatmap-container" data-username="{{ u.username }}" style="margin-bottom: 24px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;"></div>
+                    <td colspan="5" style="padding: 24px; border: none; background: rgba(155, 89, 182, 0.05); border-radius: 12px; margin-top: 4px;">
+                        <div style="margin-bottom: 20px;">
+                            <h4 style="font-size: 14px; color: var(--text-bright); margin-bottom: 16px;">Add Retroactive Activity for {{ u.username }}</h4>
+                            <div class="df-heatmap-container" data-username="{{ u.username }}" style="margin-bottom: 24px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;"></div>
+                        </div>
                         
-                        <form action="{% url 'admin_adjust_heatmap' u.username %}" method="POST" style="display: flex; gap: 16px; align-items: flex-end;">
+                        <form action="{% url 'admin_adjust_heatmap' u.username %}" method="POST" style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 16px; align-items: flex-end;">
                             {% csrf_token %}
-                            <div style="flex: 1;">
-                                <label style="display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Reason/Log Content</label>
-                                <input type="text" name="content" class="df-input" placeholder="Commit to project..." required>
+                            <div>
+                                <label style="display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Activity Description</label>
+                                <input type="text" name="content" class="df-input" placeholder="e.g. Completed Project X" required>
                             </div>
-                            <div style="width: 100px;">
+                            <div>
                                 <label style="display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Hours</label>
                                 <input type="number" step="0.1" name="hours" class="df-input" value="1.0" required>
                             </div>
-                            <div style="width: 150px;">
-                                <label style="display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Date (Optional)</label>
-                                <input type="date" name="date" class="df-input">
+                            <div>
+                                <label style="display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">Date</label>
+                                <input type="date" name="date" class="df-input" value="{% now 'Y-m-d' %}">
                             </div>
-                            <button type="submit" class="df-btn df-btn-primary">Add Activity</button>
+                            <button type="submit" class="df-btn df-btn-primary" style="height: 42px;">Apply Adjustment</button>
                         </form>
                     </td>
                 </tr>

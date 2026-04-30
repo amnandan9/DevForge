@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from django.utils import timezone
 
 class DevLog(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='logs')
@@ -9,7 +10,7 @@ class DevLog(models.Model):
     quality_score = models.IntegerField(default=0)
     tags = models.CharField(max_length=200, help_text="Comma separated tags")
     target_url = models.CharField(max_length=255, blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(default=timezone.now)
     
     def __str__(self):
         return f"{self.user.username} - {self.created_at.date()}"
