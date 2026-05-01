@@ -9,3 +9,5 @@ markdown
 rich
 requests
 django-allauth
+pyjwt
+cryptography
