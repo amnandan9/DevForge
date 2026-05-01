@@ -8,3 +8,4 @@ djangorestframework
 markdown
 rich
 requests
+django-allauth
