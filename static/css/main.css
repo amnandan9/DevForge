@@ -215,26 +215,32 @@ a:hover {
 .df-search-wrapper {
     position: relative;
     width: 100%;
+    display: flex;
+    align-items: center;
 }
 
 .df-search-icon {
     position: absolute;
-    left: 0;
-    top: 0;
-    width: 44px;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
     color: var(--text-muted);
     font-size: 14px;
     pointer-events: none;
+    opacity: 0.6;
 }
 
 .df-search-input {
-    padding-left: 40px !important;
-    border-radius: 40px !important;
-    height: 42px !important; /* Fixed height for better alignment */
+    padding-left: 44px !important;
+    border-radius: var(--radius-sm) !important;
+    height: 40px !important;
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border) !important;
+}
+
+.df-search-input:focus {
+    background: var(--bg-deep) !important;
+    border-color: var(--border-bright) !important;
 }
 
 /* Footer Centering */
