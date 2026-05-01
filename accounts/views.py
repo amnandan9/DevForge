@@ -15,8 +15,9 @@ def signup_view(request):
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)
-            return redirect('/')
+            # login(request, user)  # Don't login automatically
+            messages.success(request, "Account created successfully! Please login to continue.")
+            return redirect('login')
     else:
         form = CustomUserCreationForm()
     return render(request, 'accounts/signup.html', {'form': form})
