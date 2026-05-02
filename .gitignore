@@ -4,6 +4,7 @@ __pycache__/
 db.sqlite3
 .env
 media/
+staticfiles/
 prd_extracted.txt
 design_doc.html
 DevForge_Design_Doc.html
