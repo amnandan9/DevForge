@@ -6,52 +6,50 @@
 
 {% block content %}
 <div class="auth-layout-center">
-    <div class="df-card" style="max-width: 440px; margin: 40px auto; padding: 48px 40px;">
-        <div style="text-align: center; margin-bottom: 40px;">
-            <div style="font-size: 20px; font-weight: 800; color: var(--text-bright); margin-bottom: 16px; letter-spacing: -0.04em;">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div style="font-size: 20px; font-weight: 800; color: var(--text-bright); margin-bottom: 24px; letter-spacing: -0.04em;">
                 DEV<span style="color: var(--accent);">FORGE</span>
             </div>
-            <h2 style="font-size: 24px; font-weight: 800; color: var(--text-bright); margin-bottom: 8px;">WELCOME BACK</h2>
-            <p style="font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Access your dashboard</p>
+            <h2>Welcome Back</h2>
+            <p>Enter your details to access your workspace.</p>
         </div>
         
-        <form method="post" class="auth-form" novalidate style="display: flex; flex-direction: column; gap: 24px;">
+        <form method="post" novalidate style="display: flex; flex-direction: column; gap: 20px;">
             {% csrf_token %}
             
             {% if form.non_field_errors %}
-                <div class="auth-error-banner" style="background: var(--accent-muted); border-left: 4px solid var(--danger); padding: 12px; color: var(--danger); font-size: 13px;">
+                <div style="background: var(--accent-muted); border-left: 4px solid var(--danger); padding: 12px; color: var(--danger); font-size: 13px; border-radius: var(--radius-sm);">
                     {{ form.non_field_errors }}
                 </div>
             {% endif %}
 
             <div class="input-group">
-                <input type="text" name="username" id="id_username" class="df-input" placeholder="USERNAME" required {% if form.username.value %}value="{{ form.username.value }}"{% endif %}>
+                <input type="text" name="username" id="id_username" class="df-input" placeholder="Username" required {% if form.username.value %}value="{{ form.username.value }}"{% endif %}>
                 {% if form.username.errors %}
-                <div class="input-error" style="color: var(--danger); font-size: 11px; margin-top: 4px;">{{ form.username.errors }}</div>
+                <div style="color: var(--danger); font-size: 11px; margin-top: 6px;">{{ form.username.errors }}</div>
                 {% endif %}
             </div>
 
             <div class="input-group">
-                <input type="password" name="password" id="id_password" class="df-input" placeholder="PASSWORD" required>
+                <input type="password" name="password" id="id_password" class="df-input" placeholder="Password" required>
                 {% if form.password.errors %}
-                <div class="input-error" style="color: var(--danger); font-size: 11px; margin-top: 4px;">{{ form.password.errors }}</div>
+                <div style="color: var(--danger); font-size: 11px; margin-top: 6px;">{{ form.password.errors }}</div>
                 {% endif %}
             </div>
 
-            <button type="submit" class="df-btn df-btn-primary" style="width: 100%; height: 44px;">
-                SIGN IN
+            <button type="submit" class="df-btn df-btn-primary" style="width: 100%; height: 48px; margin-top: 8px;">
+                Sign In
             </button>
         </form>
 
-        <div style="margin: 24px 0; display: flex; align-items: center; gap: 16px;">
-            <div style="flex: 1; height: 1px; background: var(--border);"></div>
-            <span style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em;">or</span>
-            <div style="flex: 1; height: 1px; background: var(--border);"></div>
+        <div class="auth-divider">
+            <span>or</span>
         </div>
 
         {% load socialaccount %}
-        <a href="{% provider_login_url 'google' %}" class="df-btn df-btn-secondary" style="width: 100%; justify-content: center; gap: 12px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+        <a href="{% provider_login_url 'google' %}" class="google-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24">
                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
                 <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
                 <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
@@ -60,13 +58,16 @@
             Continue with Google
         </a>
         
-<div style="text-align: center; margin-top: 32px; border-top: 1px solid var(--border); padding-top: 24px;">
-            <p style="font-size: 13px; color: var(--text-muted);">New to DevForge? <a href="{% url 'signup' %}" style="color: var(--accent); font-weight: 700;">CREATE ACCOUNT</a></p>
+        <div class="auth-footer">
+            <p>New to DevForge?<a href="{% url 'signup' %}">Create Account</a></p>
         </div>
     </div>
     
-    <div style="text-align: center; margin-top: 24px;">
-        <a href="/" style="font-size: 13px; color: var(--text-muted); text-decoration: none;">&larr; BACK TO HOME</a>
+    <div style="margin-top: 32px;">
+        <a href="/" style="font-size: 13px; color: var(--text-muted); text-decoration: none; display: flex; align-items: center; gap: 8px; transition: color 0.2s;" onmouseover="this.style.color='var(--text-bright)'" onmouseout="this.style.color='var(--text-muted)'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Back to Home
+        </a>
     </div>
 </div>
 {% endblock %}
