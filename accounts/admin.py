@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from .models import User, Badge, Announcement, Notification, FAQ, SiteReview
+from logs.admin import DevLogInline
 
 @admin.register(FAQ)
 class FAQAdmin(admin.ModelAdmin):
@@ -18,6 +19,7 @@ class CustomUserAdmin(UserAdmin):
     fieldsets = UserAdmin.fieldsets + (
         ('DevForge Info', {'fields': ('reputation', 'current_streak', 'longest_streak', 'avatar', 'bio', 'github_url')}),
     )
+    inlines = [DevLogInline]
 
 @admin.register(Badge)
 class BadgeAdmin(admin.ModelAdmin):
